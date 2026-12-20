@@ -24,7 +24,6 @@ export const WritingSection: React.FC<WritingSectionProps> = ({ posts, settings 
             {/* Eyebrow */}
             <div className="flex items-center gap-2.5 text-[12px] font-bold tracking-label uppercase">
               <span className="w-6 h-[2px] bg-blue rounded-full inline-block" />
-              <span className="text-blue">07</span>
               <span className="text-text-muted">WRITING &amp; INSIGHTS</span>
             </div>
 
@@ -59,7 +58,7 @@ export const WritingSection: React.FC<WritingSectionProps> = ({ posts, settings 
             <div className="flex items-center gap-3">
               <Link
                 href="/blog"
-                className="px-4 py-2 rounded-full bg-blue-50 text-blue hover:bg-blue-100 transition-colors text-xs font-bold flex items-center gap-1.5"
+                className="px-4 py-2 rounded-full bg-blue-light text-blue hover:opacity-90 transition-opacity text-xs font-bold flex items-center gap-1.5 btn-press"
               >
                 <span>View all articles</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -100,7 +99,7 @@ export const WritingSection: React.FC<WritingSectionProps> = ({ posts, settings 
                 <div className="space-y-2.5">
                   {/* Category + Date */}
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="px-2.5 py-0.5 rounded-full font-bold bg-blue-50 text-blue">
+                    <span className="px-2.5 py-0.5 rounded-full font-bold bg-blue-light text-blue">
                       {post.tags?.[0] ?? ''}
                     </span>
                     <span className="font-medium text-text-muted">

@@ -34,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, isHome, caseStudy }) =
             BUILD &nbsp;·&nbsp; SOLVE &nbsp;·&nbsp; LEARN &nbsp;·&nbsp; REPEAT
           </div>
             <div className="flex items-center gap-2 text-xs text-text-on-dark/80 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
             <span>Available for new opportunities</span>
           </div>
         </div>
@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, isHome, caseStudy }) =
           <div className="lg:col-span-4 space-y-4">
             <h2 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black text-text-on-dark tracking-tight leading-[1.18]">
               Turning ideas <br />
-              <span className="whitespace-nowrap">into <span className="text-blue">real products.</span></span>
+              <span className="whitespace-nowrap">into <span className="text-blue">shipped products.</span></span>
             </h2>
             <div className="space-y-1.5 pt-1">
               <p className="text-sm font-semibold text-text-on-dark/90">
@@ -159,7 +159,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, isHome, caseStudy }) =
             © 2026 Milan Kumawat. All rights reserved.
           </div>
           <div className="text-text-on-dark/40 text-center">
-            Built with Next.js, Three.js and a lot of ☕
+            Built with Next.js, Convex, and Tailwind CSS
           </div>
           <BackToTopButton />
         </div>

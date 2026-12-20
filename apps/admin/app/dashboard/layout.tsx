@@ -37,7 +37,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <div className="admin-shell">
             <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
             <div className="admin-workspace">
-              <TopBar onMenu={() => setMenuOpen(true)} />
+              <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen((prev) => !prev)} />
               <main className="admin-main">{children}</main>
             </div>
             <MobileBottomNav

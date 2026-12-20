@@ -18,7 +18,30 @@ const nextConfig = {
       { source: '/admin/:path*', destination: `${adminUrl}/:path*`, permanent: false },
     ];
   },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
+      {
+        source: '/images/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
+      {
+        source: '/documents/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
+    ];
+  },
   images: {
+    formats: ['image/avif', 'image/webp'],
     // In dev, NEXT_PUBLIC_SITE_URL is localhost, so /media/* images resolve to a loopback IP,
     // which the optimizer refuses unless allowed. Production keeps the SSRF guard on.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',

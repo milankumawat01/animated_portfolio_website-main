@@ -2,17 +2,19 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import {
   FilePenLine,
   Link2,
   LogOut,
   MapPin,
-  Menu,
   MessageCircleQuestion,
   MessageSquareText,
   Radio,
@@ -41,13 +43,19 @@ import {
   type HubCredentials,
   type HubDraft,
   type HubEdit,
+  type HubEditStatus,
   type HubMapEntry,
   type HubStatus,
 } from '@/lib/hubApi'
 
 type TabId = 'drafts' | 'edits' | 'chats' | 'asks' | 'map'
 
+const TAB_ORDER: TabId[] = ['drafts', 'edits', 'chats', 'asks', 'map']
 const STORAGE_EVENT = 'rovezi-hub-storage-change'
+
+function isAbortedError(err: unknown): boolean {
+  return err instanceof HubApiError && err.status === 0 && err.message === 'Request aborted'
+}
 
 function subscribeStorage(callback: () => void) {
   window.addEventListener('storage', callback)
@@ -86,13 +94,52 @@ function clearCredentials() {
   window.dispatchEvent(new Event(STORAGE_EVENT))
 }
 
+function HamburgerButton({
+  menuOpen,
+  onToggle,
+}: {
+  menuOpen: boolean
+  onToggle: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className="hub-mobile-menu"
+      aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+      aria-expanded={menuOpen}
+      onClick={onToggle}
+    >
+      <span className={`menu-morph${menuOpen ? ' is-open' : ''}`} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+    </button>
+  )
+}
+
 function ConnectScreen({ initialUrl }: { initialUrl: string }) {
-  const { openMenu } = useHubShell()
+  const { menuOpen, toggleMenu } = useHubShell()
   const [url, setUrl] = useState(initialUrl)
   const [token, setToken] = useState('')
   const [showToken, setShowToken] = useState(false)
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState('')
+  const shakeTimerRef = useRef<number | null>(null)
+  const [shaking, setShaking] = useState(false)
+
+  useEffect(() => () => {
+    if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current)
+  }, [])
+
+  function triggerShake() {
+    if (shakeTimerRef.current !== null) window.clearTimeout(shakeTimerRef.current)
+    setShaking(false)
+    window.requestAnimationFrame(() => {
+      setShaking(true)
+      shakeTimerRef.current = window.setTimeout(() => setShaking(false), 320)
+    })
+  }
 
   async function handleConnect(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -109,6 +156,7 @@ function ConnectScreen({ initialUrl }: { initialUrl: string }) {
       } else {
         setError(err instanceof Error ? err.message : 'Could not connect to Hub API.')
       }
+      triggerShake()
     } finally {
       setChecking(false)
     }
@@ -117,17 +165,13 @@ function ConnectScreen({ initialUrl }: { initialUrl: string }) {
   return (
     <div className="hub-page">
       <div className="hub-mobile-only">
-        <button
-          type="button"
-          className="hub-mobile-menu"
-          aria-label="Open navigation"
-          onClick={openMenu}
-        >
-          <Menu size={18} />
-        </button>
+        <HamburgerButton menuOpen={menuOpen} onToggle={toggleMenu} />
       </div>
       <div className="hub-connect-wrap">
-        <form className="hub-connect-card" onSubmit={(e) => void handleConnect(e)}>
+        <form
+          className={`hub-connect-card${shaking ? ' is-shaking' : ''}`}
+          onSubmit={(e) => void handleConnect(e)}
+        >
           <div className="hub-connect-icon">
             <Radio size={24} />
           </div>
@@ -135,7 +179,7 @@ function ConnectScreen({ initialUrl }: { initialUrl: string }) {
             <h1>WhatsApp &amp; Telegram Hub</h1>
             <p>
               Connect directly from your browser to the Rovezi Hub API. Token is stored only in{' '}
-              <code>localStorage</code> — zero Hub data touches Convex.
+              <code>localStorage</code> so zero Hub data touches Convex.
             </p>
           </div>
           <label className="hub-field">
@@ -192,7 +236,7 @@ function ConnectScreen({ initialUrl }: { initialUrl: string }) {
 }
 
 export function HubDashboard() {
-  const { openMenu } = useHubShell()
+  const { menuOpen, toggleMenu } = useHubShell()
   const { confirm, toast } = useFeedback()
   const storedToken = useSyncExternalStore(subscribeStorage, getTokenSnapshot, getServerToken)
   const storedUrl = useSyncExternalStore(subscribeStorage, getUrlSnapshot, getServerUrl)
@@ -207,12 +251,44 @@ export function HubDashboard() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
+  const [indicator, setIndicator] = useState<{
+    left: number
+    top: number
+    width: number
+    height: number
+    ready: boolean
+  }>({ left: 0, top: 0, width: 0, height: 0, ready: false })
+
+  const activeControllersRef = useRef<Set<AbortController>>(new Set())
+
   const creds = useMemo<HubCredentials | null>(
     () => (storedToken ? { baseUrl: normalizeHubUrl(storedUrl), token: storedToken } : null),
     [storedToken, storedUrl]
   )
 
+  const trackController = useCallback(() => {
+    const controller = new AbortController()
+    activeControllersRef.current.add(controller)
+    return {
+      controller,
+      release: () => {
+        activeControllersRef.current.delete(controller)
+      },
+    }
+  }, [])
+
+  useEffect(() => {
+    const controllers = activeControllersRef.current
+    return () => {
+      for (const c of controllers) c.abort()
+      controllers.clear()
+    }
+  }, [])
+
   const handleApiError = useCallback((err: unknown) => {
+    if (isAbortedError(err)) return
     if (err instanceof HubApiError && err.status === 401) {
       setError('Token rejected (401 Unauthorized). Click Logout and enter a valid Hub token.')
       return
@@ -222,21 +298,24 @@ export function HubDashboard() {
 
   const refreshAll = useCallback(async () => {
     if (!creds) return
+    const { controller, release } = trackController()
     setLoading(true)
     setError('')
     setStatusError('')
     try {
       const [statusRes, draftsRes, editsRes, asksRes, mapRes] = await Promise.allSettled([
-        getHubStatus(creds),
-        listDrafts(creds),
-        listEdits(creds),
-        listAsks(creds),
-        getGroupMap(creds),
+        getHubStatus(creds, controller.signal),
+        listDrafts(creds, controller.signal),
+        listEdits(creds, undefined, controller.signal),
+        listAsks(creds, controller.signal),
+        getGroupMap(creds, controller.signal),
       ])
+
+      if (controller.signal.aborted) return
 
       if (statusRes.status === 'fulfilled') {
         setStatus(statusRes.value)
-      } else {
+      } else if (!isAbortedError(statusRes.reason)) {
         setStatus(null)
         setStatusError(
           statusRes.reason instanceof Error ? statusRes.reason.message : 'Status unavailable'
@@ -253,27 +332,129 @@ export function HubDashboard() {
       if (mapRes.status === 'fulfilled') setMappings(mapRes.value)
 
       const firstErr = [draftsRes, editsRes, asksRes, mapRes].find(
-        (r): r is PromiseRejectedResult => r.status === 'rejected'
+        (r): r is PromiseRejectedResult => r.status === 'rejected' && !isAbortedError(r.reason)
       )
       if (firstErr) {
         handleApiError(firstErr.reason)
       }
     } finally {
-      setLoading(false)
+      release()
+      if (!controller.signal.aborted) setLoading(false)
     }
-  }, [creds, handleApiError])
+  }, [creds, handleApiError, trackController])
+
+  const refreshDrafts = useCallback(async () => {
+    if (!creds) return
+    const { controller, release } = trackController()
+    try {
+      const data = await listDrafts(creds, controller.signal)
+      if (!controller.signal.aborted) {
+        setDrafts(data)
+        setError('')
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) handleApiError(err)
+    } finally {
+      release()
+    }
+  }, [creds, handleApiError, trackController])
+
+  const refreshEdits = useCallback(async () => {
+    if (!creds) return
+    const { controller, release } = trackController()
+    try {
+      const data = await listEdits(creds, undefined, controller.signal)
+      if (!controller.signal.aborted) {
+        setEdits(data)
+        setError('')
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) handleApiError(err)
+    } finally {
+      release()
+    }
+  }, [creds, handleApiError, trackController])
+
+  const refreshAsks = useCallback(async () => {
+    if (!creds) return
+    const { controller, release } = trackController()
+    try {
+      const data = await listAsks(creds, controller.signal)
+      if (!controller.signal.aborted) {
+        setAsks(data)
+        setError('')
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) handleApiError(err)
+    } finally {
+      release()
+    }
+  }, [creds, handleApiError, trackController])
+
+  const refreshMap = useCallback(async () => {
+    if (!creds) return
+    const { controller, release } = trackController()
+    try {
+      const data = await getGroupMap(creds, controller.signal)
+      if (!controller.signal.aborted) {
+        setMappings(data)
+        setError('')
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) handleApiError(err)
+    } finally {
+      release()
+    }
+  }, [creds, handleApiError, trackController])
+
+  const setEditStatusLocal = useCallback((id: string, nextStatus: HubEditStatus) => {
+    setEdits((prev) => prev.map((item) => (item.id === id ? { ...item, status: nextStatus } : item)))
+  }, [])
 
   useEffect(() => {
     if (!creds) return
-    let active = true
-    void (async () => {
-      await Promise.resolve()
-      if (active) await refreshAll()
-    })()
-    return () => {
-      active = false
-    }
+    const timer = window.setTimeout(() => {
+      void refreshAll()
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [creds, refreshAll])
+
+  const measureIndicator = useCallback(() => {
+    const activeEl = tabRefs.current[tab]
+    if (!activeEl) return
+    setIndicator({
+      left: activeEl.offsetLeft,
+      top: activeEl.offsetTop,
+      width: activeEl.offsetWidth,
+      height: activeEl.offsetHeight,
+      ready: true,
+    })
+  }, [tab])
+
+  useLayoutEffect(() => {
+    measureIndicator()
+  }, [measureIndicator, drafts.length, edits.length, asks.length, mappings.length, creds])
+
+  useEffect(() => {
+    const container = tabsRef.current
+    if (!container || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => measureIndicator())
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [measureIndicator, creds])
+
+  function handleTabKeyDown(e: ReactKeyboardEvent<HTMLButtonElement>, currentId: TabId) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    e.preventDefault()
+    const idx = TAB_ORDER.indexOf(currentId)
+    const nextIdx =
+      e.key === 'ArrowRight'
+        ? (idx + 1) % TAB_ORDER.length
+        : (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length
+    const nextId = TAB_ORDER[nextIdx]
+    setTab(nextId)
+    tabRefs.current[nextId]?.focus()
+  }
 
   async function handleLogout() {
     const ok = await confirm({
@@ -283,6 +464,8 @@ export function HubDashboard() {
       danger: true,
     })
     if (!ok) return
+    for (const c of activeControllersRef.current) c.abort()
+    activeControllersRef.current.clear()
     clearCredentials()
     setStatus(null)
     setDrafts([])
@@ -295,9 +478,11 @@ export function HubDashboard() {
 
   if (storedToken === null) {
     return (
-      <div className="hub-page">
-        <div className="skeleton" style={{ height: 84 }} />
-        <div className="skeleton" style={{ height: 280 }} />
+      <div className="hub-page" aria-busy="true" aria-label="Loading Hub">
+        <div className="skeleton" style={{ height: 84, borderRadius: 12 }} />
+        <div className="skeleton" style={{ height: 50, borderRadius: 12 }} />
+        <div className="skeleton" style={{ height: 220, borderRadius: 12 }} />
+        <div className="skeleton" style={{ height: 220, borderRadius: 12 }} />
       </div>
     )
   }
@@ -332,17 +517,10 @@ export function HubDashboard() {
     <div className="hub-page">
       <div className="hub-header">
         <div className="hub-header-left">
-          <button
-            type="button"
-            className="hub-mobile-menu"
-            aria-label="Open navigation"
-            onClick={openMenu}
-          >
-            <Menu size={18} />
-          </button>
+          <HamburgerButton menuOpen={menuOpen} onToggle={toggleMenu} />
           <div className="hub-header-title">
             <h1>WhatsApp &amp; Telegram Hub</h1>
-            <p>Direct browser connection · zero Convex bandwidth</p>
+            <p>Direct browser connection with zero Convex bandwidth.</p>
           </div>
         </div>
 
@@ -364,7 +542,7 @@ export function HubDashboard() {
             disabled={loading}
             onClick={() => void refreshAll()}
           >
-            <RefreshCw size={13} />
+            <RefreshCw size={13} className={loading ? 'is-spinning' : undefined} />
             {loading ? 'Refreshing…' : 'Refresh'}
           </button>
           <button
@@ -384,17 +562,35 @@ export function HubDashboard() {
         </div>
       )}
 
-      <nav className="hub-tabs" aria-label="Hub sections">
+      <div className="hub-tabs" role="tablist" aria-label="Hub sections" ref={tabsRef}>
+        <span
+          className="hub-tabs-indicator"
+          aria-hidden="true"
+          style={{
+            opacity: indicator.ready ? 1 : 0,
+            width: indicator.width,
+            height: indicator.height,
+            transform: `translate(${indicator.left}px, ${indicator.top}px)`,
+          }}
+        />
         {tabs.map((item) => {
           const IconComp = item.icon
           const active = tab === item.id
           return (
             <button
               key={item.id}
+              ref={(el) => {
+                tabRefs.current[item.id] = el
+              }}
+              id={`hub-tab-${item.id}`}
               type="button"
+              role="tab"
+              aria-selected={active}
+              aria-controls={`hub-panel-${item.id}`}
+              tabIndex={active ? 0 : -1}
               className={`hub-tab${active ? ' active' : ''}`}
-              aria-current={active ? 'page' : undefined}
               onClick={() => setTab(item.id)}
+              onKeyDown={(e) => handleTabKeyDown(e, item.id)}
             >
               <IconComp size={15} />
               <span>{item.label}</span>
@@ -404,51 +600,54 @@ export function HubDashboard() {
             </button>
           )
         })}
-      </nav>
+      </div>
 
-      {tab === 'drafts' && (
-        <DraftsTab
-          creds={creds}
-          role={role}
-          drafts={drafts}
-          loading={loading}
-          onRefresh={refreshAll}
-          onError={handleApiError}
-        />
-      )}
+      <div role="tabpanel" id={`hub-panel-${tab}`} aria-labelledby={`hub-tab-${tab}`}>
+        {tab === 'drafts' && (
+          <DraftsTab
+            creds={creds}
+            role={role}
+            drafts={drafts}
+            loading={loading}
+            onRefresh={refreshDrafts}
+            onError={handleApiError}
+          />
+        )}
 
-      {tab === 'edits' && (
-        <EditsTab
-          creds={creds}
-          edits={edits}
-          loading={loading}
-          onRefresh={refreshAll}
-          onError={handleApiError}
-        />
-      )}
+        {tab === 'edits' && (
+          <EditsTab
+            creds={creds}
+            edits={edits}
+            loading={loading}
+            onRefresh={refreshEdits}
+            onOptimisticStatus={setEditStatusLocal}
+            onError={handleApiError}
+          />
+        )}
 
-      {tab === 'chats' && <ChatsTab creds={creds} onError={handleApiError} />}
+        {tab === 'chats' && <ChatsTab creds={creds} onError={handleApiError} />}
 
-      {tab === 'asks' && (
-        <AsksTab
-          creds={creds}
-          asks={asks}
-          loading={loading}
-          onRefresh={refreshAll}
-          onError={handleApiError}
-        />
-      )}
+        {tab === 'asks' && (
+          <AsksTab
+            creds={creds}
+            asks={asks}
+            loading={loading}
+            onRefresh={refreshAsks}
+            onError={handleApiError}
+          />
+        )}
 
-      {tab === 'map' && (
-        <MapTab
-          creds={creds}
-          role={role}
-          mappings={mappings}
-          loading={loading}
-          onRefresh={refreshAll}
-          onError={handleApiError}
-        />
-      )}
+        {tab === 'map' && (
+          <MapTab
+            creds={creds}
+            role={role}
+            mappings={mappings}
+            loading={loading}
+            onRefresh={refreshMap}
+            onError={handleApiError}
+          />
+        )}
+      </div>
     </div>
   )
 }

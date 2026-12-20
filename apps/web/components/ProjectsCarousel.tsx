@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ArrowLeft, ArrowRight, Layers } from 'lucide-react'
 import type { ProjectDoc } from '@/lib/convex'
@@ -13,6 +13,21 @@ export function ProjectsCarousel({ projects }: { projects: ProjectDoc[] }) {
   const [input, setInput] = useState<'pointer' | 'keyboard'>('pointer')
   const gesture = useRef<{ x: number; y: number } | null>(null)
   const suppressClick = useRef(false)
+  const spotRaf = useRef<number | null>(null)
+  useEffect(() => () => { if (spotRaf.current !== null) cancelAnimationFrame(spotRaf.current) }, [])
+  const updateSpotlight = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== 'mouse') return
+    const el = event.currentTarget
+    const rect = el.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    if (spotRaf.current !== null) cancelAnimationFrame(spotRaf.current)
+    spotRaf.current = requestAnimationFrame(() => {
+      el.style.setProperty('--mx', `${x}px`)
+      el.style.setProperty('--my', `${y}px`)
+      spotRaf.current = null
+    })
+  }
   const count = projects.length
   const current = wrapSlide(active, count)
   const navigate = (delta: number, keyboard = false) => {
@@ -45,7 +60,7 @@ export function ProjectsCarousel({ projects }: { projects: ProjectDoc[] }) {
         const offset = slideOffset(index, current, count)
         const visible = Math.abs(offset) <= 2
         const selected = offset === 0
-        return <article key={project._id} className="project-carousel-card" data-position={visible ? offset : 'hidden'} aria-hidden={!selected} aria-roledescription="slide" aria-label={`${index + 1} of ${count}: ${project.title}`}>
+        return <article key={project._id} className="project-carousel-card spotlight-card" onPointerMove={updateSpotlight} data-position={visible ? offset : 'hidden'} aria-hidden={!selected} aria-roledescription="slide" aria-label={`${index + 1} of ${count}: ${project.title}`}>
           <div className="relative aspect-video overflow-hidden border-b border-border bg-bg-blue-soft">
             {project.imageUrl && visible ? <Image src={project.imageUrl} alt={project.title} fill sizes="(max-width: 639px) 90vw, (max-width: 1023px) 70vw, 590px" className="object-cover object-top" draggable={false} /> : <div className="flex h-full items-center justify-center gap-3 text-blue"><Layers className="h-10 w-10 stroke-1" /><span className="text-sm font-semibold">{project.subtitle}</span></div>}
             <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white">{project.workType === 'company' ? (project.company || 'Company project') : project.workType === 'freelance' ? 'Freelance project' : 'Selected work'}</span>
@@ -66,12 +81,11 @@ export function ProjectsCarousel({ projects }: { projects: ProjectDoc[] }) {
     </div>
     <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
       <div className="flex items-center gap-3">
-        <button type="button" disabled={count < 2} onClick={event => navigate(-1, event.detail === 0)} aria-label="Previous project" className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface-elevated text-text-primary transition-colors hover:border-blue disabled:opacity-40"><ArrowLeft className="h-4 w-4" /></button>
-        <p aria-live="polite" aria-atomic="true" className="min-w-20 text-center font-mono text-sm"><span className="font-bold text-text-primary">{String(current + 1).padStart(2, '0')}</span><span className="text-text-muted"> / {String(count).padStart(2, '0')}</span><span className="sr-only"> — {projects[current].title}</span></p>
-        <button type="button" disabled={count < 2} onClick={event => navigate(1, event.detail === 0)} aria-label="Next project" className="flex h-11 w-11 items-center justify-center rounded-full bg-blue text-white transition-colors hover:bg-blue-dark disabled:opacity-40"><ArrowRight className="h-4 w-4" /></button>
+        <button type="button" disabled={count < 2} onClick={event => navigate(-1, event.detail === 0)} aria-label="Previous project" className="btn-press flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface-elevated text-text-primary hover:border-blue disabled:opacity-40"><ArrowLeft className="h-4 w-4" /></button>
+        <p aria-live="polite" aria-atomic="true" className="min-w-20 text-center font-mono text-sm tabular-nums"><span className="font-bold text-text-primary">{String(current + 1).padStart(2, '0')}</span><span className="text-text-muted"> / {String(count).padStart(2, '0')}</span><span className="sr-only"> — {projects[current].title}</span></p>
+        <button type="button" disabled={count < 2} onClick={event => navigate(1, event.detail === 0)} aria-label="Next project" className="btn-press flex h-11 w-11 items-center justify-center rounded-full bg-blue text-white hover:bg-blue-dark disabled:opacity-40"><ArrowRight className="h-4 w-4" /></button>
       </div>
-      <div className="flex flex-wrap justify-center gap-1" aria-label="Choose project">{projects.map((project, index) => <button type="button" key={project._id} aria-label={`Show ${project.title}`} aria-current={current === index ? 'true' : undefined} onClick={event => { setInput(event.detail === 0 ? 'keyboard' : 'pointer'); setActive(index) }} className="flex h-8 w-6 items-center justify-center"><span className={`h-1.5 rounded-full ${current === index ? 'w-4 bg-blue' : 'w-1.5 bg-border'}`} /></button>)}</div>
-      <p className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted lg:block">Swipe. Explore. Discover.</p>
+      <div className="flex flex-wrap justify-center gap-0.5" aria-label="Choose project">{projects.map((project, index) => <button type="button" key={project._id} aria-label={`Show ${project.title}`} aria-current={current === index ? 'true' : undefined} onClick={event => { setInput(event.detail === 0 ? 'keyboard' : 'pointer'); setActive(index) }} className="flex h-11 w-7 items-center justify-center"><span className={`h-1.5 rounded-full transition-all duration-200 ${current === index ? 'w-5 bg-blue' : 'w-1.5 bg-border'}`} /></button>)}</div>
     </div>
   </div>
 }

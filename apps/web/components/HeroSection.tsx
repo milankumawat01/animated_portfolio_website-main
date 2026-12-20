@@ -1,6 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
-import { ArrowRight, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { TechIcon } from './icons/TechIcons';
 import { OpenResumeButton } from './modals/ModalTriggers';
 import type { SiteSettingsDoc } from '@/lib/convex';
@@ -25,7 +25,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ settings }) => {
           {/* Both photos stay laid out (the light one fades over the dark one) so each is loaded and
               decoded before the theme reveal snapshots it; lib/themeSwitch.ts also decodes data-theme-image. */}
           <Image
-            src="/images/hero-desk.png"
+            src="/images/hero-desk.webp"
             data-theme-image
             alt="Milan Kumawat developer workspace"
             fill sizes="100vw"
@@ -33,7 +33,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ settings }) => {
             className="object-cover object-[center_right] xl:object-right"
           />
           <Image
-            src="/images/Bright Modern Coding Workspace.png"
+            src="/images/hero-desk-light.webp"
             data-theme-image
             alt=""
             fill sizes="100vw"
@@ -47,9 +47,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ settings }) => {
           <div className="dark:hidden absolute inset-0 bg-surface-feature/85 lg:bg-transparent lg:bg-gradient-to-r lg:from-surface-feature lg:from-35% lg:via-surface-feature/85 lg:via-55% lg:to-transparent lg:w-[75%]" />
           <div className="dark:hidden absolute inset-0 bg-gradient-to-t from-surface-feature via-transparent via-40% to-surface-feature/50" />
         </div>
-
-        {/* Ambient glow */}
-        <div className="absolute top-1/4 left-10 w-96 h-96 rounded-full bg-blue/10 blur-3xl pointer-events-none" />
       </div>
 
       {/* Main Hero Container */}
@@ -59,7 +56,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ settings }) => {
           <div className="lg:col-span-7 space-y-6 sm:space-y-7">
             {/* Eyebrow: blue dot + uppercase text */}
             <div className="flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] uppercase text-text-on-dark/80">
-              <span className="w-2 h-2 rounded-full bg-blue inline-block animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-blue inline-block" aria-hidden="true" />
               <span>AI ENGINEER | BACKEND DEVELOPER</span>
             </div>
 
@@ -78,14 +75,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ settings }) => {
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-text-on-dark text-surface-well font-bold text-sm sm:text-base hover:bg-text-on-dark/90 transition-all duration-200 shadow-lg active:scale-95 group"
+                className="btn-press inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-text-on-dark text-surface-well font-bold text-sm sm:text-base hover:bg-text-on-dark/90 shadow-lg"
               >
                 <span>View My Work</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
 
               <OpenResumeButton
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-surface-feature/60 hover:bg-text-on-dark/10 border border-text-on-dark/25 text-text-on-dark font-semibold text-sm sm:text-base transition-all duration-200 backdrop-blur-md active:scale-95 group"
+                className="btn-press inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-surface-feature/60 hover:bg-text-on-dark/10 border border-text-on-dark/25 text-text-on-dark font-semibold text-sm sm:text-base backdrop-blur-md group"
               >
                 <span>Download Resume</span>
                 <Download className="w-4 h-4 text-text-on-dark/60 group-hover:translate-y-0.5 transition-transform" />
@@ -98,7 +94,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ settings }) => {
                 {stats.map((stat, idx) => (
                   <React.Fragment key={idx}>
                     <div className="space-y-0.5">
-                      <div className="text-2xl sm:text-3xl font-black text-text-on-dark tracking-tight">
+                      <div className="text-2xl sm:text-3xl font-black text-text-on-dark tracking-tight tabular-nums">
                         {stat.value}
                       </div>
                       <div className="text-xs sm:text-sm text-text-on-dark/60 font-medium">
@@ -163,15 +159,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ settings }) => {
             SCROLL
           </span>
           <div className="w-4 h-7 rounded-full border border-text-on-dark/40 flex items-start justify-center p-1 group-hover:border-blue transition-colors">
-            <div className="w-1 h-2 rounded-full bg-blue animate-bounce" />
+            <div className="w-1 h-2 rounded-full bg-blue" />
           </div>
         </a>
 
-        {/* Right: Turning ideas into real products */}
+        {/* Right: Turning ideas into shipped products */}
         <div className="hidden sm:flex items-center gap-2.5 text-left">
           <div className="w-[3px] h-8 bg-blue rounded-full shrink-0" />
           <p className="text-xs text-text-on-dark/80 font-normal leading-tight">
-            Turning ideas<br />into real products.
+            Turning ideas<br />into shipped products.
           </p>
         </div>
       </div>

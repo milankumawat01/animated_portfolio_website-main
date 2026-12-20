@@ -159,7 +159,7 @@ export function ProjectEditor({ project, onClose, onCancel, onDirtyChange }: { p
     <form onSubmit={(e) => void handleSubmit(e)} style={{ maxWidth: '720px', fontFamily: 'system-ui, sans-serif' }}>
       {picking && <MediaPicker multiple={picking === 'gallery'} onSelectMany={urls => setGalleryUrls(current => [...current, ...urls.filter(url => !current.includes(url))])} onClose={() => setPicking(null)} onSelect={url => { if (picking === 'cover') setImageUrl(url); else setGalleryUrls(current => [...current, url]); setPicking(null) }} />}
       <button type="button" onClick={() => setShowPreview(!showPreview)} style={{ marginBottom: 16 }}>{showPreview ? 'Hide preview' : 'Preview project'}</button>
-      {showPreview && <article style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 18, marginBottom: 18, overflowWrap: 'anywhere' }}>{imageUrl && <img src={imageUrl} alt={title} style={{ width: '100%', maxHeight: 250, objectFit: 'cover' }} />}<h2>{title || 'Untitled project'}</h2><p>{description}</p><div>{tags}</div><p style={{ whiteSpace: 'pre-wrap' }}>{longDescription}</p><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{galleryUrls.map((url, index) => <img key={index} src={url} alt={`Gallery ${index + 1}`} style={{ width: 120, maxWidth: '100%' }} />)}</div></article>}
+      {showPreview && <article style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 18, marginBottom: 18, overflowWrap: 'anywhere' }}>{imageUrl && <img src={imageUrl} alt={title} loading="lazy" decoding="async" style={{ width: '100%', maxHeight: 250, objectFit: 'cover' }} />}<h2>{title || 'Untitled project'}</h2><p>{description}</p><div>{tags}</div><p style={{ whiteSpace: 'pre-wrap' }}>{longDescription}</p><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{galleryUrls.map((url, index) => <img key={index} src={url} alt={`Gallery ${index + 1}`} loading="lazy" decoding="async" style={{ width: 120, maxWidth: '100%' }} />)}</div></article>}
       {error && (
         <div
           style={{
@@ -275,7 +275,7 @@ export function ProjectEditor({ project, onClose, onCancel, onDirtyChange }: { p
       <fieldset style={{ border: '1px solid #e5e7eb', borderRadius: 8, marginBottom: 20, minWidth: 0 }}><legend>Media</legend>
         <label style={labelStyle}>Cover image</label><input aria-label="Cover image URL" value={imageUrl} onChange={e => setImageUrl(e.target.value)} style={fieldStyle} placeholder="Image URL" />
         <button type="button" onClick={() => setPicking('cover')}>Choose from Media</button>
-        {imageUrl && <img src={imageUrl} alt="Cover preview" style={{ display: 'block', maxWidth: 180, width: '100%', marginTop: 10 }} />}
+        {imageUrl && <img src={imageUrl} alt="Cover preview" loading="lazy" decoding="async" style={{ display: 'block', maxWidth: 180, width: '100%', marginTop: 10 }} />}
         <p>Gallery images</p>{galleryUrls.map((url, i) => <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8, minWidth: 0 }}><input aria-label={`Gallery image ${i+1} URL`} value={url} onChange={e => setGalleryUrls(galleryUrls.map((v, j) => j === i ? e.target.value : v))} style={{ ...fieldStyle, flex: '1 1 180px', minWidth: 0 }} /><button type="button" onClick={() => setGalleryUrls(galleryUrls.filter((_, j) => j !== i))} style={{ flexShrink: 0 }}>Remove</button></div>)}
         <button type="button" onClick={() => setPicking('gallery')}>Add gallery image</button>
       </fieldset>

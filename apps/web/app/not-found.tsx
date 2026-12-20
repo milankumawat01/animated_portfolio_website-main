@@ -23,10 +23,9 @@ const links = [
 export default function NotFound() {
   return (
     <main className="relative min-h-[100svh] overflow-hidden bg-surface-feature text-text-on-dark flex items-center">
-      {/* Grid + glow backdrop */}
+      {/* Subtle grid backdrop */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <div className="absolute left-1/2 top-1/3 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-600/20 blur-3xl" />
       </div>
 
       <div className="relative mx-auto w-full max-w-3xl px-5 sm:px-8 py-16 text-center">

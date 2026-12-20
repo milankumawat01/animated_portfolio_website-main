@@ -1,4 +1,4 @@
-const CACHE_NAME = 'milan-admin-shell-v1'
+const CACHE_NAME = 'milan-admin-shell-v2'
 const SHELL_ASSETS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -103,7 +103,28 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Network-first shell caching for same-origin static assets only.
+  // Cache-first for content-hashed immutable Next.js static chunks.
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone()
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(request, copy))
+                .catch(() => undefined)
+            }
+            return response
+          }),
+      ),
+    )
+    return
+  }
+
+  // Network-first shell caching for other same-origin static assets.
   if (isStaticShellAsset(url.pathname)) {
     event.respondWith(
       fetch(request)

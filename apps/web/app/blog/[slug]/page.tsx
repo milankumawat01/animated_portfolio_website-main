@@ -137,7 +137,7 @@ export default async function BlogPostPage({ params }: Props) {
                 alt={post.title}
                 fill sizes="(max-width: 767px) 90vw, 704px"
                 className="object-cover"
-                priority
+                preload
               />
             </div>
           )}

@@ -15,6 +15,7 @@ interface EditsTabProps {
   edits: HubEdit[]
   loading: boolean
   onRefresh: () => Promise<void>
+  onOptimisticStatus: (id: string, nextStatus: HubEditStatus) => void
   onError: (err: unknown) => void
 }
 
@@ -29,6 +30,7 @@ export function EditsTab({
   edits,
   loading,
   onRefresh,
+  onOptimisticStatus,
   onError,
 }: EditsTabProps) {
   const { toast } = useFeedback()
@@ -47,12 +49,16 @@ export function EditsTab({
 
   async function handleStatusChange(edit: HubEdit, nextStatus: HubEditStatus) {
     if (nextStatus === edit.status) return
+    const previousStatus = edit.status
     setBusyId(edit.id)
+    onOptimisticStatus(edit.id, nextStatus)
     try {
       await updateEditStatus(creds, edit.id, nextStatus)
       toast(`Edit marked ${nextStatus.replace('_', ' ')}`)
       await onRefresh()
     } catch (err) {
+      onOptimisticStatus(edit.id, previousStatus)
+      toast('Could not update edit status — reverted')
       onError(err)
     } finally {
       setBusyId(null)

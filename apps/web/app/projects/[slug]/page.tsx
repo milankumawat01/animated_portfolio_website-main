@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { ArrowDown, ArrowLeft, ArrowRight, BarChart3, Code2, ExternalLink, Layers, MessageSquare, UsersRound } from 'lucide-react'
+import { ArrowDown, ArrowLeft, BarChart3, Code2, ExternalLink, Layers, MessageSquare, UsersRound } from 'lucide-react'
 import { ProjectMark } from '@/components/ProjectMark'
 import { ProjectGallery } from '@/components/ProjectGallery'
 import { ProjectArchitecture } from '@/components/ProjectArchitecture'
@@ -69,7 +69,7 @@ export default async function ProjectPage({ params }: Props) {
     adiveda: ['A living tradition.', 'A platform the team can run.'],
     'yolo-trips': ['Discover destinations.', 'Plan the next adventure.'],
   }
-  const [heading, highlight] = headings[project.slug] ?? ['A considered experience.', 'Built for real people.']
+  const [heading, highlight] = headings[project.slug] ?? ['A considered experience.', 'Built to scale.']
   const workLabel = project.workType === 'company' ? 'Company project' : project.workType === 'freelance' ? 'Freelance project' : 'Personal project'
   return <SubPageShell settings={settings} appearance="dark">
     <JsonLd data={creativeWorkSchema(project)} />
@@ -98,17 +98,17 @@ export default async function ProjectPage({ params }: Props) {
     </section>
     <div className="case-container case-content">
       <section id="overview" className="case-overview">
-        <div><p className="case-section-label"><span>01</span><i />Overview</p><h2 className="case-heading">{heading}<br /><em>{highlight}</em></h2><p className="case-body">{project.longDescription}</p>{project.contribution && <p className="case-contribution">{project.contribution}</p>}{project.role && <p className="case-contribution">Role: {project.role}</p>}</div>
-        <aside className="case-project-summary"><ProjectMark slug={project.slug} /><h3>{project.title}</h3><p>{project.subtitle}</p><dl><div><dd>{project.tags.length || '?'}</dd><dt>Technologies</dt></div><div><dd>{project.keyFeatures.length}</dd><dt>Capabilities</dt></div><div><dd>{images.length || 'Soon'}</dd><dt>Previews</dt></div></dl></aside>
+        <div><p className="case-section-label"><i />Overview</p><h2 className="case-heading">{heading}<br /><em>{highlight}</em></h2><p className="case-body">{project.longDescription}</p>{project.contribution && <p className="case-contribution">{project.contribution}</p>}{project.role && <p className="case-contribution">Role: {project.role}</p>}</div>
+        <aside className="case-project-summary"><ProjectMark slug={project.slug} /><h3>{project.title}</h3><p>{project.subtitle}</p><dl><div><dd className="tabular-nums">{project.tags.length || '—'}</dd><dt>Technologies</dt></div><div><dd className="tabular-nums">{project.keyFeatures.length}</dd><dt>Capabilities</dt></div><div><dd className="tabular-nums">{images.length || 'Soon'}</dd><dt>Previews</dt></div></dl></aside>
       </section>
-      {project.keyFeatures.length > 0 && <section><p className="case-section-label"><span>02</span><i />Key features &amp; capabilities<b /></p><div className="case-feature-grid">{project.keyFeatures.map((feature, index) => { const Icon = featureIcons[index % featureIcons.length]; const [title, ...detail] = feature.split(' — '); return <article key={feature}><span className="case-feature-icon"><Icon size={21} strokeWidth={1.6} /></span><h3>{title}</h3>{detail.length > 0 && <p>{detail.join(' — ')}</p>}</article> })}</div></section>}
-      {project.tags.length > 0 && <section><p className="case-section-label"><span>03</span><i />Tech stack<b /></p><div className="case-tags case-tech-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div></section>}
-      {project.architecture.length > 0 && <section className="case-architecture"><div><p className="case-section-label"><span>04</span><i />Technical architecture</p><h2 className="case-heading case-architecture-heading">{project.slug === 'salezo' ? 'A modern frontend with a clear state layer.' : 'The technology behind the experience.'}</h2><ul>{project.architecture.map(item => <li key={item}>{item}</li>)}</ul></div><ProjectArchitecture project={project} /></section>}
-      {images.length > 1 && <section><p className="case-section-label"><span>05</span><i />Explore the product<b /></p><ProjectGallery title={project.title} urls={images} variant="showcase" /></section>}
-      {project.stats.length > 0 && <section><p className="case-section-label"><span>06</span><i />Project results<b /></p><dl className="case-results">{project.stats.map(stat => <div key={stat.label}><dd>{stat.value}</dd><dt>{stat.label}</dt></div>)}</dl></section>}
+      {project.keyFeatures.length > 0 && <section><p className="case-section-label"><i />Key features &amp; capabilities<b /></p><div className="case-feature-grid">{project.keyFeatures.map((feature, index) => { const Icon = featureIcons[index % featureIcons.length]; const [title, ...detail] = feature.split(' — '); return <article key={feature}><span className="case-feature-icon"><Icon size={21} strokeWidth={1.6} /></span><h3>{title}</h3>{detail.length > 0 && <p>{detail.join(' — ')}</p>}</article> })}</div></section>}
+      {project.tags.length > 0 && <section><p className="case-section-label"><i />Tech stack<b /></p><div className="case-tags case-tech-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div></section>}
+      {project.architecture.length > 0 && <section className="case-architecture"><div><p className="case-section-label"><i />Technical architecture</p><h2 className="case-heading case-architecture-heading">{project.slug === 'salezo' ? 'A modern frontend with a clear state layer.' : 'The technology behind the experience.'}</h2><ul>{project.architecture.map(item => <li key={item}>{item}</li>)}</ul></div><ProjectArchitecture project={project} /></section>}
+      {images.length > 1 && <section><p className="case-section-label"><i />Explore the product<b /></p><ProjectGallery title={project.title} urls={images} variant="showcase" /></section>}
+      {project.stats.length > 0 && <section><p className="case-section-label"><i />Project results<b /></p><dl className="case-results">{project.stats.map(stat => <div key={stat.label}><dd className="tabular-nums">{stat.value}</dd><dt>{stat.label}</dt></div>)}</dl></section>}
       {project.caseStudyUrl && <a href={project.caseStudyUrl} target="_blank" rel="noopener noreferrer" className="case-external-study">Read the full external case study <ExternalLink size={16} /></a>}
       <Link href="/projects" className="case-back"><ArrowLeft size={16} />Back to all projects</Link>
-      <section className="case-contact"><div className="case-contact-ribbon" aria-hidden="true" /><div><p className="case-eyebrow">Let?s work together</p><h2>Interested in working<br /><em>together?</em></h2><p>I?m open to new projects and collaborations.<br />Let?s build something great.</p><OpenContactButton>Get in touch<ArrowRight size={17} /></OpenContactButton></div></section>
+      <section className="case-contact"><div className="case-contact-ribbon" aria-hidden="true" /><div><p className="case-eyebrow">Let&apos;s work together</p><h2>Interested in working<br /><em>together?</em></h2><p>I&apos;m open to new projects and collaborations.<br />Let&apos;s build something great.</p><OpenContactButton className="btn-press">Get in touch</OpenContactButton></div></section>
     </div>
   </SubPageShell>
 }

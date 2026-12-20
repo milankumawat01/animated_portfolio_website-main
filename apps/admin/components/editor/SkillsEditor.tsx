@@ -239,8 +239,10 @@ function SkillCategoryRow({
           <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#111827', overflowWrap: 'anywhere' }}>
             {cat.title}
           </div>
-          <div style={{ color: '#6b7280', fontSize: '0.8rem', overflowWrap: 'anywhere' }}>
-            {cat.subtitle} · {cat.skills.length} skills · icon: {cat.icon}
+          <div style={{ color: '#6b7280', fontSize: '0.8rem', overflowWrap: 'anywhere', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            {cat.subtitle && <span>{cat.subtitle}</span>}
+            <span>{cat.skills.length} skills</span>
+            <span>icon: {cat.icon}</span>
           </div>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexShrink: 0 }}>

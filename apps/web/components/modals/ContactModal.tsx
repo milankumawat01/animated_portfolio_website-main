@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Mail, Check, Copy, AlertCircle, CalendarDays } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { api as _api } from '@portfolio/backend/convex/_generated/api';
 import { errorMessage } from '@/lib/errors';
 import { convexMutation } from '@/lib/convex-http';
@@ -28,8 +27,15 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
   const [honeypot, setHoneypot] = useState('');
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [errorTick, setErrorTick] = useState(0);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   // Client-side validation (mirrors server for fast feedback)
   function validate(): string | null {
@@ -49,6 +55,7 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
     if (validationError) {
       setErrorMsg(validationError);
       setSubmitState('error');
+      setErrorTick((t) => t + 1);
       return;
     }
 
@@ -73,21 +80,29 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
       });
 
       setSubmitState('success');
-      try {
-        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
-      } catch {
-        // Fallback if canvas is unavailable
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        try {
+          const { default: confetti } = await import('canvas-confetti');
+          confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        } catch {
+          // Fallback if canvas or dynamic import is unavailable
+        }
       }
     } catch (err: unknown) {
       setSubmitState('error');
       setErrorMsg(errorMessage(err, 'Something went wrong. Please try again or email me directly.'));
+      setErrorTick((t) => t + 1);
     }
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText('milankumawat01@gmail.com');
+    navigator.clipboard?.writeText('milankumawat01@gmail.com').catch(() => {});
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copyTimerRef.current = null;
+    }, 2000);
   };
 
   if (submitState === 'success') {
@@ -101,16 +116,19 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
           Thanks for reaching out! I typically reply within 24 hours. You can also connect directly on LinkedIn.
         </p>
         <button
+          type="button"
           onClick={() => {
             setSubmitState('idle');
             setName('');
             setEmail('');
             setMessage('');
-            setSubject(''); setPhone(''); setCompany('');
+            setSubject('');
+            setPhone('');
+            setCompany('');
             setErrorMsg('');
             onClose();
           }}
-          className="mt-4 inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-blue text-text-on-dark font-medium hover:bg-blue-dark transition shadow-sm"
+          className="btn-press mt-4 inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-blue text-text-on-dark font-medium hover:bg-blue-dark transition shadow-sm"
         >
           Close Window
         </button>
@@ -121,7 +139,7 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
   return (
     <div>
       <div className="mb-6">
-        <h3 className="text-2xl font-extrabold text-text-primary">
+        <h3 id="contact-modal-title" className="text-2xl font-extrabold text-text-primary">
           Let&apos;s build something <span className="text-blue">great.</span>
         </h3>
         <p className="text-sm text-text-secondary mt-1.5">
@@ -137,11 +155,11 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={handleCopyEmail}
-            className="flex items-center gap-1 px-3 py-1 bg-surface-elevated border border-border rounded-lg text-text-secondary hover:text-blue hover:border-blue/50 transition text-xs font-semibold shrink-0 shadow-2xs"
+            className="btn-press flex items-center gap-1 px-3 py-1 bg-surface-elevated border border-border rounded-lg text-text-secondary hover:text-blue hover:border-blue/50 transition text-xs font-semibold shrink-0 shadow-sm"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-green-600" />
+                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Copied</span>
               </>
             ) : (
@@ -168,61 +186,96 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
         />
 
         <div>
-          <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+          <label htmlFor="contact-name" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
             Your Name
           </label>
           <input
+            id="contact-name"
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Alex Developer"
-            className="w-full px-4 py-2.5 text-sm rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft"
+            className="w-full px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+          <label htmlFor="contact-email" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
             Email Address
           </label>
           <input
+            id="contact-email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="alex@company.com"
-            className="w-full px-4 py-2.5 text-sm rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft"
+            className="w-full px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="text-xs font-semibold text-text-secondary">Phone (optional)
-            <input type="tel" maxLength={40} value={phone} onChange={e => setPhone(e.target.value)} className="mt-1.5 w-full px-4 py-2.5 text-sm rounded-xl border border-border bg-bg-soft" />
-          </label>
-          <label className="text-xs font-semibold text-text-secondary">Company (optional)
-            <input maxLength={120} value={company} onChange={e => setCompany(e.target.value)} className="mt-1.5 w-full px-4 py-2.5 text-sm rounded-xl border border-border bg-bg-soft" />
-          </label>
+          <div>
+            <label htmlFor="contact-phone" className="block text-xs font-semibold text-text-secondary mb-1.5">
+              Phone (optional)
+            </label>
+            <input
+              id="contact-phone"
+              type="tel"
+              maxLength={40}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="w-full px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft"
+            />
+          </div>
+          <div>
+            <label htmlFor="contact-company" className="block text-xs font-semibold text-text-secondary mb-1.5">
+              Company (optional)
+            </label>
+            <input
+              id="contact-company"
+              maxLength={120}
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              className="w-full px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft"
+            />
+          </div>
         </div>
-        <label className="block text-xs font-semibold text-text-secondary">Subject (optional)
-          <input maxLength={150} value={subject} onChange={e => setSubject(e.target.value)} className="mt-1.5 w-full px-4 py-2.5 text-sm rounded-xl border border-border bg-bg-soft" />
-        </label>
         <div>
-          <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+          <label htmlFor="contact-subject" className="block text-xs font-semibold text-text-secondary mb-1.5">
+            Subject (optional)
+          </label>
+          <input
+            id="contact-subject"
+            maxLength={150}
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            className="w-full px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft"
+          />
+        </div>
+        <div>
+          <label htmlFor="contact-message" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
             What would you like to discuss?
           </label>
           <textarea
+            id="contact-message"
             required
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Tell me about your project, idea or question..."
-            className="w-full px-4 py-2.5 text-sm rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft resize-none"
+            className="w-full px-4 py-2.5 text-sm text-text-primary placeholder:text-text-muted rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue transition bg-bg-soft resize-none"
           />
         </div>
 
-        {/* Error message */}
+        {/* Error message (UX-03 shake) */}
         {submitState === 'error' && errorMsg && (
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+          <div
+            key={errorTick}
+            role="alert"
+            className="animate-error-shake flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-medium"
+          >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
@@ -231,7 +284,7 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
         <button
           type="submit"
           disabled={submitState === 'submitting'}
-          className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-blue hover:bg-blue-dark text-text-on-dark font-semibold text-sm transition-colors shadow-md shadow-blue/20 disabled:opacity-70"
+          className="btn-press w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-blue hover:bg-blue-dark text-text-on-dark font-semibold text-sm transition-colors shadow-md shadow-blue/20 disabled:opacity-70"
         >
           {submitState === 'submitting' ? (
             <span className="inline-flex items-center gap-2">
@@ -249,7 +302,7 @@ function ContactFormInner({ onClose }: { onClose: () => void }) {
           )}
         </button>
 
-        <OpenBookingButton className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl border border-blue/40 text-blue hover:bg-blue/5 font-semibold text-sm transition-colors">
+        <OpenBookingButton className="btn-press w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl border border-blue/40 text-blue hover:bg-blue/5 font-semibold text-sm transition-colors">
           <CalendarDays className="w-4 h-4" />
           <span>Book a meeting instead</span>
         </OpenBookingButton>
@@ -262,27 +315,46 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
   // isMounted keeps ContactFormInner (which reads navigator/document on submit)
   // out of SSR / static prerender.
   const [isMounted, setIsMounted] = useState(false);
-  useEffect(() => { const timer = window.setTimeout(() => setIsMounted(true), 0); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsMounted(true), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-overlay backdrop-blur-sm animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-overlay backdrop-blur-sm animate-fadeIn overflow-y-auto"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-lg bg-surface-elevated rounded-2xl shadow-2xl border border-border overflow-hidden transform transition-all animate-scaleUp"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contact-modal-title"
+        className="relative w-full max-w-lg my-auto bg-surface-elevated rounded-2xl shadow-2xl border border-border overflow-hidden transform transition-all animate-scaleUp"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-bg-soft/70">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-blue animate-pulse"></div>
+            <div className="w-2.5 h-2.5 rounded-full bg-blue" aria-hidden="true" />
             <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
               Get In Touch
             </span>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-text-muted hover:text-text-primary hover:bg-bg-soft transition-colors"
+            className="btn-press p-2 rounded-full text-text-muted hover:text-text-primary hover:bg-bg-soft transition-colors"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -290,7 +362,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
         </div>
 
         {/* Body — ContactFormInner mounts only after hydration */}
-        <div className="p-6 sm:p-8">
+        <div className="p-6 sm:p-8 max-h-[85vh] overflow-y-auto">
           {isMounted && (
             <ContactFormInner onClose={onClose} />
           )}

@@ -51,12 +51,15 @@ export function BlogTagFilter({ posts, allTags }: Props) {
       <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 xl:px-16 space-y-10">
         {/* Tag chips */}
         {allTags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter posts by tag">
             <button
+              type="button"
+              role="tab"
+              aria-selected={!activeTag}
               onClick={() => setTag('')}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors border ${
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-150 border btn-press ${
                 !activeTag
-                  ? 'bg-blue text-white border-blue'
+                  ? 'bg-blue text-white border-blue shadow-sm'
                   : 'bg-surface-elevated text-text-secondary border-border hover:border-blue/40 hover:text-blue'
               }`}
             >
@@ -65,10 +68,13 @@ export function BlogTagFilter({ posts, allTags }: Props) {
             {allTags.map((tag) => (
               <button
                 key={tag}
+                type="button"
+                role="tab"
+                aria-selected={tag === activeTag}
                 onClick={() => setTag(tag === activeTag ? '' : tag)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors border ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-150 border btn-press ${
                   tag === activeTag
-                    ? 'bg-blue text-white border-blue'
+                    ? 'bg-blue text-white border-blue shadow-sm'
                     : 'bg-surface-elevated text-text-secondary border-border hover:border-blue/40 hover:text-blue'
                 }`}
               >

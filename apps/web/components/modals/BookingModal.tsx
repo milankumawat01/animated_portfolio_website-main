@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { X, ArrowLeft, Check, AlertCircle, CalendarDays, Clock } from 'lucide-react';
 import { api as _api } from '@portfolio/backend/convex/_generated/api';
 import { convexMutation } from '@/lib/convex-http';
@@ -55,6 +55,15 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
   const [form, setForm] = useState({ name: '', phone: '', email: '', business: '', service: SERVICES[0], message: '', website: '' });
   const [state, setState] = useState<State>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [errorTick, setErrorTick] = useState(0);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const day = days.find((d) => d.key === dayKey);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -65,6 +74,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
     if (!form.name.trim() || !form.phone.trim() || !form.email.includes('@')) {
       setErrorMsg('Naam, phone aur email zaroori hai. / Name, phone and email are required.');
       setState('error');
+      setErrorTick((t) => t + 1);
       return;
     }
     setState('submitting');
@@ -78,6 +88,9 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
       business && `Business: ${business}`,
       form.message.trim() && `\n${form.message.trim()}`,
     ].filter(Boolean).join('\n');
+
+    const hermesController = new AbortController();
+    const hermesTimeout = window.setTimeout(() => hermesController.abort(), 15_000);
 
     // Admin Leads (Convex) and Telegram (Hermes) are independent: either one landing means the request is safe.
     const [saved, hermes] = await Promise.allSettled([
@@ -96,7 +109,8 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), subject, message, website: form.website }),
-      }),
+        signal: hermesController.signal,
+      }).finally(() => window.clearTimeout(hermesTimeout)),
     ]);
 
     const hermesOk = hermes.status === 'fulfilled' && hermes.value.ok;
@@ -104,6 +118,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
     if (hermes.status === 'fulfilled' && hermes.value.status === 429) return setState('ratelimited');
     setErrorMsg(saved.status === 'rejected' && saved.reason instanceof Error ? saved.reason.message : '');
     setState('error');
+    setErrorTick((t) => t + 1);
   };
 
   return (
@@ -144,7 +159,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
           ) : step === 'slot' ? (
-            <div>
+            <div key="step-slot" className="animate-slide-from-left">
               <h3 className="text-2xl font-extrabold text-text-primary">Book a free 15-min call with <span className="text-blue">Milan</span></h3>
               <p className="text-sm text-text-secondary mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                 <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4 text-blue" />15 min · Google Meet / WhatsApp</span>
@@ -187,7 +202,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form key="step-details" onSubmit={handleSubmit} className="space-y-4 animate-slide-from-right">
               <div className="p-3 rounded-xl bg-bg-soft border border-border text-sm font-semibold text-text-primary flex items-center gap-2">
                 <CalendarDays className="w-4 h-4 text-blue" /> {day?.label}, {to12h(time)} IST · 15 min
               </div>
@@ -227,7 +242,11 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                 </div>
               )}
               {state === 'error' && (
-                <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                <div
+                  key={errorTick}
+                  role="alert"
+                  className="animate-error-shake flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-medium"
+                >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
                     {errorMsg || 'Request nahi ja payi.'} Seedha message karein:{' '}

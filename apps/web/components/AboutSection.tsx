@@ -51,10 +51,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ settings }) => {
           {/* Left Column (5 cols): Heading, Bio, and 3 Pillars */}
           <div className="lg:col-span-5 space-y-7">
             <SectionHeader
-              number="02"
               badge="ABOUT ME"
               title="Turning ideas"
-              highlight="into real solutions."
+              highlight="into shipped solutions."
               breakBeforeHighlight={true}
               description={bio}
             />
@@ -66,7 +65,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ settings }) => {
                   key={idx}
                   className="p-4 rounded-xl bg-bg-soft border border-border flex flex-col justify-between hover:shadow-soft hover:border-blue/30 transition-all duration-300 group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-blue-light/80 border border-blue/15 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                  <div className="w-10 h-10 rounded-xl bg-blue-light/80 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
                     {getPillarIcon(pillar.icon)}
                   </div>
                   <div>
@@ -114,7 +113,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ settings }) => {
               {/* Photo Image Frame */}
               <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden shadow-md">
                 <Image
-                  src="https://milankumawat.is-a.dev/media/78c4c7f5-5381-4293-8053-7c8e30e9e4cb.webp"
+                  src="/media/78c4c7f5-5381-4293-8053-7c8e30e9e4cb.webp"
                   alt="Milan Kumawat - AI Engineer & Backend Developer"
                   fill
                   sizes="380px"
@@ -158,7 +157,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ settings }) => {
                     key={idx}
                     className="flex items-center gap-3.5 p-3.5 rounded-xl bg-surface-elevated border border-border shadow-soft hover:border-blue/30 hover:translate-x-1 transition-all duration-300 group cursor-default"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-blue-light/80 border border-blue/15 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:border-blue/40 transition-all duration-200">
+                    <div className="w-10 h-10 rounded-xl bg-blue-light/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
                       {getWorkIcon(item.icon)}
                     </div>
                     <div>

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Menu, X, Sun, Moon } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useModals } from './modals/ModalProvider';
 import { switchThemeFrom } from '@/lib/themeSwitch';
@@ -42,6 +42,15 @@ export const Navbar: React.FC = () => {
     const timer = window.setTimeout(() => setMounted(true), 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!isHome) return;
@@ -115,7 +124,7 @@ export const Navbar: React.FC = () => {
               >
                 <span>{link.label}</span>
                 {isActive && (
-                  <span className="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-blue shadow-xs" />
+                  <span className="absolute -bottom-1 w-1.5 h-1.5 rounded-full bg-blue shadow-sm" />
                 )}
               </a>
             );
@@ -134,7 +143,7 @@ export const Navbar: React.FC = () => {
                 switchThemeFrom(themeButtonRef.current, next, () => setTheme(next));
               }}
               data-theme-icon={resolvedTheme === 'dark' ? 'dark' : 'light'}
-              className={`theme-toggle w-8 h-8 rounded-lg transition-colors ${
+              className={`theme-toggle w-11 h-11 rounded-lg transition-colors btn-press ${
                 scrolled ? 'text-text-secondary hover:text-text-primary hover:bg-bg-soft' : 'text-text-secondary hover:text-text-primary hover:bg-ink/5 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10'
               }`}
               aria-label={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -145,33 +154,71 @@ export const Navbar: React.FC = () => {
           )}
 
           <button
+            type="button"
             onClick={openContact}
-            className={`hidden sm:inline-flex items-center gap-2 px-5 py-2 rounded-full font-semibold text-xs sm:text-sm transition-all duration-200 group ${
+            className={`hidden sm:inline-flex items-center px-5 py-2 rounded-full font-semibold text-xs sm:text-sm btn-press ${
               scrolled
-                ? 'bg-ink text-bg-primary hover:bg-blue hover:text-white shadow-xs'
+                ? 'bg-ink text-bg-primary hover:bg-blue hover:text-white shadow-sm'
                 : 'border border-ink/15 bg-white/50 hover:bg-white/80 text-text-primary dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10 dark:text-white hover:border-blue/50'
             }`}
           >
             <span>Let&apos;s Talk</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </button>
 
-          {/* Mobile menu button */}
+          {/* Mobile menu button (MI-07 3-line SVG hamburger -> X morph) */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`md:hidden p-2 rounded-lg transition-colors ${
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg transition-colors btn-press ${
               scrolled ? 'text-text-primary hover:bg-bg-soft' : 'text-text-primary hover:bg-ink/5 dark:text-white dark:hover:bg-white/10'
             }`}
-            aria-label="Toggle menu"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <line
+                x1="4"
+                y1="7"
+                x2="20"
+                y2="7"
+                className="origin-center transition-transform duration-200 ease-out"
+                style={{
+                  transform: mobileMenuOpen ? 'translateY(5px) rotate(45deg)' : 'translateY(0) rotate(0)',
+                }}
+              />
+              <line
+                x1="4"
+                y1="12"
+                x2="20"
+                y2="12"
+                className="origin-center transition-all duration-200 ease-out"
+                style={{
+                  opacity: mobileMenuOpen ? 0 : 1,
+                  transform: mobileMenuOpen ? 'scaleX(0.4)' : 'scaleX(1)',
+                }}
+              />
+              <line
+                x1="4"
+                y1="17"
+                x2="20"
+                y2="17"
+                className="origin-center transition-transform duration-200 ease-out"
+                style={{
+                  transform: mobileMenuOpen ? 'translateY(-5px) rotate(-45deg)' : 'translateY(0) rotate(0)',
+                }}
+              />
+            </svg>
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-surface-elevated/98 backdrop-blur-xl border-b border-border px-6 py-6 space-y-4 shadow-xl text-text-primary animate-fadeIn">
+        <div
+          id="mobile-nav-drawer"
+          className="md:hidden bg-surface-elevated/95 backdrop-blur-xl border-b border-border px-6 py-6 space-y-4 shadow-xl text-text-primary animate-fadeIn"
+        >
           <div className="flex flex-col space-y-3">
             {navLinks.map((link) => (
               <a
@@ -189,14 +236,14 @@ export const Navbar: React.FC = () => {
           </div>
           <div className="pt-4 border-t border-border">
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 openContact();
               }}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-blue hover:bg-blue-dark text-white font-semibold text-sm transition shadow-sm"
+              className="w-full flex items-center justify-center px-5 py-3 rounded-full bg-blue hover:bg-blue-dark text-white font-semibold text-sm btn-press shadow-sm"
             >
               <span>Let&apos;s Talk</span>
-              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>

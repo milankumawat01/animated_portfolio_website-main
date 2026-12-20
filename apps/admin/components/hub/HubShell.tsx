@@ -3,8 +3,10 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { MobileBottomNav } from '@/components/shell/MobileBottomNav'
 
-const HubShellContext = createContext<{ openMenu: () => void }>({
+const HubShellContext = createContext<{ menuOpen: boolean; openMenu: () => void; toggleMenu: () => void }>({
+  menuOpen: false,
   openMenu: () => {},
+  toggleMenu: () => {},
 })
 
 export function useHubShell() {
@@ -14,7 +16,13 @@ export function useHubShell() {
 export function HubShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   return (
-    <HubShellContext.Provider value={{ openMenu: () => setMenuOpen(true) }}>
+    <HubShellContext.Provider
+      value={{
+        menuOpen,
+        openMenu: () => setMenuOpen(true),
+        toggleMenu: () => setMenuOpen((prev) => !prev),
+      }}
+    >
       <div className="admin-shell">
         <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
         <div className="admin-workspace">

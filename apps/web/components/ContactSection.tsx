@@ -1,6 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { Handwriting } from './ui/Handwriting';
 import { ContactCards } from './ContactCards';
 import { OpenBookingButton, OpenContactButton } from './modals/ModalTriggers';
@@ -26,7 +26,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ settings }) => {
                 {/* Eyebrow */}
                 <div className="flex items-center gap-2.5 text-[12px] font-bold tracking-label uppercase">
                   <span className="w-6 h-[2px] bg-blue rounded-full inline-block" />
-                  <span className="text-blue">08</span>
                   <span className="text-text-muted">GET IN TOUCH</span>
                 </div>
 
@@ -59,14 +58,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ settings }) => {
             {/* CTA Button & Quick Chat text */}
             <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-4">
               <OpenContactButton
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-blue hover:bg-blue-dark text-text-on-dark font-bold text-sm transition-all duration-200 shadow-md shadow-blue/25 active:scale-95 group shrink-0"
+                className="btn-press inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-blue hover:bg-blue-dark text-text-on-dark font-bold text-sm shadow-md shadow-blue/25 shrink-0"
               >
                 <span>Let&apos;s Talk</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </OpenContactButton>
 
               <OpenBookingButton
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full border-2 border-blue text-blue hover:bg-blue hover:text-text-on-dark font-bold text-sm transition-all duration-200 active:scale-95 shrink-0"
+                className="btn-press inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full border-2 border-blue text-blue hover:bg-blue hover:text-text-on-dark font-bold text-sm shrink-0"
               >
                 <CalendarDays className="w-4 h-4" />
                 <span>Book a meeting</span>
@@ -90,7 +88,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ settings }) => {
           <div className="lg:col-span-5 relative flex items-center justify-center">
             <div className="relative w-full aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] rounded-3xl overflow-hidden shadow-card border-4 border-surface-elevated bg-surface-feature group">
               <Image
-                src="/images/contact-clean.png"
+                src="/images/contact-clean.webp"
                 alt="Milan Kumawat developer setup"
                 fill
                 sizes="(min-width: 1024px) 40vw, 100vw"

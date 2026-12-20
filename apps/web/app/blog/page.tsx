@@ -60,7 +60,31 @@ export default async function BlogPage() {
         </section>
 
         {/* Tag filter + posts — client component handles filtering */}
-        <Suspense fallback={<div className="py-16 text-center text-text-muted text-sm">Loading posts…</div>}>
+        <Suspense
+          fallback={
+            <section className="py-12 sm:py-16" aria-busy="true" aria-label="Loading posts">
+              <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 xl:px-16 space-y-10">
+                <div className="flex flex-wrap gap-2">
+                  {[60, 84, 72, 96].map((w) => (
+                    <div key={w} className="skeleton h-9 rounded-full" style={{ width: w }} />
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="rounded-2xl border border-border overflow-hidden bg-surface-elevated">
+                      <div className="skeleton h-44 w-full" />
+                      <div className="p-5 space-y-3">
+                        <div className="skeleton h-4 w-24 rounded" />
+                        <div className="skeleton h-5 w-4/5 rounded" />
+                        <div className="skeleton h-4 w-full rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          }
+        >
           <BlogTagFilter posts={cards} allTags={allTags} />
         </Suspense>
     </SubPageShell>

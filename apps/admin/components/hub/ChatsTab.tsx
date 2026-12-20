@@ -1,7 +1,8 @@
 'use client'
-import { useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { MessageSquare, Search, Users } from 'lucide-react'
 import {
+  HubApiError,
   formatHubTime,
   listChats,
   searchMessages,
@@ -15,6 +16,10 @@ interface ChatsTabProps {
   onError: (err: unknown) => void
 }
 
+function isAbortedError(err: unknown): boolean {
+  return err instanceof HubApiError && err.status === 0 && err.message === 'Request aborted'
+}
+
 export function ChatsTab({ creds, onError }: ChatsTabProps) {
   const [query, setQuery] = useState('')
   const [messages, setMessages] = useState<HubMessage[]>([])
@@ -24,30 +29,81 @@ export function ChatsTab({ creds, onError }: ChatsTabProps) {
   const [hasSearched, setHasSearched] = useState(false)
   const [hasLoadedChats, setHasLoadedChats] = useState(false)
 
-  async function handleSearch(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setSearching(true)
-    setHasSearched(true)
-    try {
-      const result = await searchMessages(creds, query, 30)
-      setMessages(result)
-    } catch (err) {
-      onError(err)
-    } finally {
-      setSearching(false)
+  const searchAbortRef = useRef<AbortController | null>(null)
+  const chatsAbortRef = useRef<AbortController | null>(null)
+  const searchSeqRef = useRef(0)
+  const debounceTimerRef = useRef<number | null>(null)
+
+  const runSearch = useCallback(
+    async (searchTerm: string) => {
+      searchAbortRef.current?.abort()
+      const controller = new AbortController()
+      searchAbortRef.current = controller
+      const seq = ++searchSeqRef.current
+
+      setSearching(true)
+      setHasSearched(true)
+      try {
+        const result = await searchMessages(creds, searchTerm, 30, controller.signal)
+        if (seq !== searchSeqRef.current || controller.signal.aborted) return
+        setMessages(result)
+      } catch (err) {
+        if (seq !== searchSeqRef.current || isAbortedError(err) || controller.signal.aborted) return
+        onError(err)
+      } finally {
+        if (seq === searchSeqRef.current && !controller.signal.aborted) {
+          setSearching(false)
+        }
+      }
+    },
+    [creds, onError]
+  )
+
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (!trimmed) return
+    if (debounceTimerRef.current !== null) window.clearTimeout(debounceTimerRef.current)
+    debounceTimerRef.current = window.setTimeout(() => {
+      void runSearch(query)
+    }, 300)
+    return () => {
+      if (debounceTimerRef.current !== null) {
+        window.clearTimeout(debounceTimerRef.current)
+        debounceTimerRef.current = null
+      }
     }
+  }, [query, runSearch])
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current !== null) window.clearTimeout(debounceTimerRef.current)
+      searchAbortRef.current?.abort()
+      chatsAbortRef.current?.abort()
+    }
+  }, [])
+
+  function handleSearch(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+    void runSearch(query)
   }
 
   async function handleListChats() {
+    chatsAbortRef.current?.abort()
+    const controller = new AbortController()
+    chatsAbortRef.current = controller
     setLoadingChats(true)
     setHasLoadedChats(true)
     try {
-      const result = await listChats(creds, 50)
-      setChats(result)
+      const result = await listChats(creds, 50, controller.signal)
+      if (!controller.signal.aborted) setChats(result)
     } catch (err) {
-      onError(err)
+      if (!isAbortedError(err) && !controller.signal.aborted) onError(err)
     } finally {
-      setLoadingChats(false)
+      if (!controller.signal.aborted) setLoadingChats(false)
     }
   }
 
@@ -70,7 +126,7 @@ export function ChatsTab({ creds, onError }: ChatsTabProps) {
           </button>
         </div>
 
-        <form className="hub-toolbar" onSubmit={(e) => void handleSearch(e)}>
+        <form className="hub-toolbar" onSubmit={handleSearch}>
           <input
             type="search"
             className="hub-input"
@@ -94,11 +150,11 @@ export function ChatsTab({ creds, onError }: ChatsTabProps) {
               </h2>
             </div>
             {searching ? (
-              <div className="skeleton" style={{ height: 140 }} />
+              <div className="skeleton" style={{ height: 140 }} aria-busy="true" />
             ) : !hasSearched ? (
               <div className="hub-empty">
                 <strong>Run a search</strong>
-                Enter a keyword above (or leave blank) and click Search.
+                Type to search automatically, or click Search to load recent messages.
               </div>
             ) : messages.length === 0 ? (
               <div className="hub-empty">
@@ -130,7 +186,7 @@ export function ChatsTab({ creds, onError }: ChatsTabProps) {
               </h2>
             </div>
             {loadingChats ? (
-              <div className="skeleton" style={{ height: 140 }} />
+              <div className="skeleton" style={{ height: 140 }} aria-busy="true" />
             ) : !hasLoadedChats ? (
               <div className="hub-empty">
                 <strong>Chats not loaded</strong>

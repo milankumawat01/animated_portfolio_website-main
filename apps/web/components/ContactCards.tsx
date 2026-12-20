@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Mail, FileText, ArrowRight, Check } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './icons/SocialIcons';
 import { useModals } from './modals/ModalProvider';
@@ -27,12 +27,23 @@ const getContactIcon = (icon: string) => {
 export const ContactCards: React.FC<{ cards: ContactCard[]; email: string }> = ({ cards, email }) => {
   const { openResume } = useModals();
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleCardClick = (card: ContactCard) => {
     if (card.id === 'email') {
-      navigator.clipboard.writeText(email);
+      navigator.clipboard?.writeText(email).catch(() => {});
       setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2500);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setCopiedEmail(false);
+        timerRef.current = null;
+      }, 2500);
     } else if (card.id === 'resume') {
       openResume();
     } else {
@@ -43,13 +54,14 @@ export const ContactCards: React.FC<{ cards: ContactCard[]; email: string }> = (
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
       {cards.map((card) => (
-        <div
+        <button
           key={card.id}
+          type="button"
           onClick={() => handleCardClick(card)}
-          className="p-4 sm:p-5 rounded-2xl bg-surface-elevated border border-border shadow-soft hover:shadow-card hover:border-blue/30 transition-all duration-300 flex items-center justify-between group cursor-pointer"
+          className="btn-press w-full text-left p-4 sm:p-5 rounded-2xl bg-surface-elevated border border-border shadow-soft hover:shadow-card hover:border-blue/30 flex items-center justify-between group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+            <div className="w-10 h-10 rounded-xl bg-blue-light flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
               {getContactIcon(card.icon)}
             </div>
             <div className="min-w-0">
@@ -61,7 +73,7 @@ export const ContactCards: React.FC<{ cards: ContactCard[]; email: string }> = (
               </p>
               <p className="text-[11px] text-text-muted truncate">
                 {card.id === 'email' && copiedEmail ? (
-                  <span className="text-emerald-600 font-bold flex items-center gap-1">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                     <Check className="w-3 h-3" /> Copied to clipboard!
                   </span>
                 ) : (
@@ -71,10 +83,10 @@ export const ContactCards: React.FC<{ cards: ContactCard[]; email: string }> = (
             </div>
           </div>
 
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-text-muted group-hover:text-blue group-hover:bg-blue-50 transition-colors shrink-0 ml-2">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center text-text-muted group-hover:text-blue group-hover:bg-blue-light transition-colors shrink-0 ml-2">
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </div>
-        </div>
+        </button>
       ))}
     </div>
   );

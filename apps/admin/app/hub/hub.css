@@ -140,7 +140,11 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition:
+    transform var(--t-press) var(--ease-std),
+    background var(--t-fast) var(--ease-std),
+    border-color var(--t-fast) var(--ease-std),
+    color var(--t-fast) var(--ease-std);
 }
 
 .hub-btn:hover:not(:disabled) {
@@ -188,6 +192,7 @@
 }
 
 .hub-tabs {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -198,7 +203,25 @@
   box-shadow: var(--admin-shadow);
 }
 
+.hub-tabs-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 8px;
+  background: var(--admin-primary);
+  box-shadow: 0 4px 12px rgba(71, 72, 223, 0.2);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform var(--t-std) var(--ease-std),
+    width var(--t-std) var(--ease-std),
+    height var(--t-std) var(--ease-std),
+    opacity var(--t-fast) var(--ease-std);
+}
+
 .hub-tab {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -212,15 +235,14 @@
   font-weight: 600;
 }
 
-.hub-tab:hover {
-  background: #f3f5fc;
+.hub-tab:hover:not(.active) {
+  background: rgba(243, 245, 252, 0.85);
   color: var(--admin-ink);
 }
 
 .hub-tab.active {
-  background: var(--admin-primary);
+  background: transparent;
   color: #fff;
-  box-shadow: 0 4px 12px rgba(71, 72, 223, 0.22);
 }
 
 .hub-tab-count {
@@ -232,6 +254,7 @@
   border-radius: 999px;
   font-size: 10px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   background: #eef1f7;
   color: var(--admin-muted);
 }
@@ -327,19 +350,27 @@
   min-width: 140px;
 }
 
+/* UI-07: Flattened hairline dividers instead of triple-nested bordered cards */
 .hub-list {
   display: grid;
-  gap: 10px;
+  gap: 0;
+  border-top: 1px solid #edf0f5;
 }
 
 .hub-item {
-  border: 1px solid var(--admin-line);
-  border-radius: 10px;
-  padding: 14px 16px;
-  background: #fbfcff;
+  border: 0;
+  border-bottom: 1px solid #edf0f5;
+  border-radius: 0;
+  padding: 14px 4px;
+  background: transparent;
   display: grid;
   gap: 8px;
   min-width: 0;
+}
+
+.hub-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
 }
 
 .hub-item-top {
@@ -556,8 +587,8 @@
 @media (max-width: 760px) {
   .hub-mobile-menu {
     display: grid;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
   .hub-header {
     padding: 14px 16px;
@@ -581,11 +612,11 @@
   .hub-tab {
     flex-shrink: 0;
     white-space: nowrap;
-    min-height: 42px;
+    min-height: 44px;
   }
   .hub-btn,
   .hub-btn.sm {
-    min-height: 42px;
+    min-height: 44px;
   }
   .hub-root input,
   .hub-root select,
@@ -596,7 +627,7 @@
     font-size: 16px;
   }
   .hub-status-select {
-    min-height: 42px;
+    min-height: 44px;
     font-size: 16px;
   }
   .hub-toolbar .hub-input {

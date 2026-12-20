@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface SectionHeaderProps {
-  number: string;
+  number?: string;
   badge: string;
   title: string;
   highlight?: string;
@@ -27,10 +27,10 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 
   return (
     <div className={`space-y-3.5 ${className}`}>
-      {/* Eyebrow Label: solid blue line, blue number, uppercase tracking */}
+      {/* Eyebrow Label: solid blue line, optional number, uppercase tracking */}
       <div className="flex items-center gap-2.5 text-[12px] font-bold tracking-label uppercase">
         <span className="w-6 h-[2px] bg-blue rounded-full inline-block" />
-        <span className="text-blue">{number}</span>
+        {number && <span className="text-blue tabular-nums">{number}</span>}
         <span className={isDark ? 'text-text-on-dark/60' : 'text-text-muted'}>{badge}</span>
       </div>
 

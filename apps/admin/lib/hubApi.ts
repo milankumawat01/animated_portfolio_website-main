@@ -104,10 +104,20 @@ function optStr(value: unknown): string | undefined {
   return undefined
 }
 
+const DEFAULT_HUB_TIMEOUT_MS = 15_000
+
+function isAbortError(err: unknown): boolean {
+  return (
+    (err instanceof DOMException && err.name === 'AbortError') ||
+    (err instanceof Error && err.name === 'AbortError')
+  )
+}
+
 async function hubFetch<T = unknown>(
   creds: HubCredentials,
   path: string,
-  init: RequestInit = {}
+  init: RequestInit = {},
+  timeoutMs = DEFAULT_HUB_TIMEOUT_MS
 ): Promise<T> {
   const url = `${normalizeHubUrl(creds.baseUrl)}${path}`
   const headers = new Headers(init.headers)
@@ -116,6 +126,23 @@ async function hubFetch<T = unknown>(
     headers.set('Content-Type', 'application/json')
   }
 
+  const controller = new AbortController()
+  let timedOut = false
+  const callerSignal = init.signal
+  const onCallerAbort = () => controller.abort(callerSignal?.reason)
+
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      throw new HubApiError('Request aborted', 0)
+    }
+    callerSignal.addEventListener('abort', onCallerAbort, { once: true })
+  }
+
+  const timer = globalThis.setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeoutMs)
+
   let res: Response
   try {
     res = await fetch(url, {
@@ -123,10 +150,20 @@ async function hubFetch<T = unknown>(
       headers,
       mode: 'cors',
       cache: 'no-store',
+      signal: controller.signal,
     })
   } catch (err) {
+    if (timedOut) {
+      throw new HubApiError(`Hub API request timed out after ${Math.round(timeoutMs / 1000)}s`, 408)
+    }
+    if (callerSignal?.aborted || isAbortError(err)) {
+      throw new HubApiError('Request aborted', 0)
+    }
     const detail = err instanceof Error ? err.message : 'Network error'
     throw new HubApiError(`Could not reach Hub API (${detail})`, 0)
+  } finally {
+    globalThis.clearTimeout(timer)
+    callerSignal?.removeEventListener('abort', onCallerAbort)
   }
 
   const text = await res.text()
@@ -211,13 +248,16 @@ function normalizeRole(raw: Record<string, unknown>): HubRole {
   return roleStr === 'admin' ? 'admin' : 'read'
 }
 
-export async function getHubStatus(creds: HubCredentials): Promise<HubStatus> {
+export async function getHubStatus(
+  creds: HubCredentials,
+  signal?: AbortSignal
+): Promise<HubStatus> {
   let raw: unknown
   try {
-    raw = await hubFetch(creds, '/api/status')
+    raw = await hubFetch(creds, '/api/status', { signal })
   } catch (err) {
     if (err instanceof HubApiError && err.status === 404) {
-      raw = await hubFetch(creds, '/api/wa/status')
+      raw = await hubFetch(creds, '/api/wa/status', { signal })
     } else {
       throw err
     }
@@ -249,8 +289,11 @@ function normalizeDraft(item: unknown, index: number): HubDraft {
   }
 }
 
-export async function listDrafts(creds: HubCredentials): Promise<HubDraft[]> {
-  const raw = await hubFetch(creds, '/api/wa/drafts')
+export async function listDrafts(
+  creds: HubCredentials,
+  signal?: AbortSignal
+): Promise<HubDraft[]> {
+  const raw = await hubFetch(creds, '/api/wa/drafts', { signal })
   return extractArray(raw, ['drafts', 'items']).map(normalizeDraft)
 }
 
@@ -306,13 +349,14 @@ function normalizeEdit(item: unknown, index: number): HubEdit {
 
 export async function listEdits(
   creds: HubCredentials,
-  filters?: { project?: string; status?: HubEditStatus | 'all' }
+  filters?: { project?: string; status?: HubEditStatus | 'all' },
+  signal?: AbortSignal
 ): Promise<HubEdit[]> {
   const params = new URLSearchParams()
   if (filters?.project?.trim()) params.set('project', filters.project.trim())
   if (filters?.status && filters.status !== 'all') params.set('status', filters.status)
   const qs = params.toString()
-  const raw = await hubFetch(creds, `/api/wa/edits${qs ? `?${qs}` : ''}`)
+  const raw = await hubFetch(creds, `/api/wa/edits${qs ? `?${qs}` : ''}`, { signal })
   return extractArray(raw, ['edits', 'items']).map(normalizeEdit)
 }
 
@@ -344,11 +388,12 @@ function normalizeMessage(item: unknown, index: number): HubMessage {
 export async function searchMessages(
   creds: HubCredentials,
   query: string,
-  limit = 30
+  limit = 30,
+  signal?: AbortSignal
 ): Promise<HubMessage[]> {
   const params = new URLSearchParams({ limit: String(limit) })
   if (query.trim()) params.set('q', query.trim())
-  const raw = await hubFetch(creds, `/api/wa/messages?${params.toString()}`)
+  const raw = await hubFetch(creds, `/api/wa/messages?${params.toString()}`, { signal })
   return extractArray(raw, ['messages', 'items', 'results']).map(normalizeMessage)
 }
 
@@ -366,8 +411,14 @@ function normalizeChat(item: unknown, index: number): HubChat {
   }
 }
 
-export async function listChats(creds: HubCredentials, limit = 50): Promise<HubChat[]> {
-  const raw = await hubFetch(creds, `/api/wa/chats?limit=${encodeURIComponent(String(limit))}`)
+export async function listChats(
+  creds: HubCredentials,
+  limit = 50,
+  signal?: AbortSignal
+): Promise<HubChat[]> {
+  const raw = await hubFetch(creds, `/api/wa/chats?limit=${encodeURIComponent(String(limit))}`, {
+    signal,
+  })
   return extractArray(raw, ['chats', 'items']).map(normalizeChat)
 }
 
@@ -385,8 +436,11 @@ function normalizeAsk(item: unknown, index: number): HubAsk {
   }
 }
 
-export async function listAsks(creds: HubCredentials): Promise<HubAsk[]> {
-  const raw = await hubFetch(creds, '/api/asks')
+export async function listAsks(
+  creds: HubCredentials,
+  signal?: AbortSignal
+): Promise<HubAsk[]> {
+  const raw = await hubFetch(creds, '/api/asks', { signal })
   return extractArray(raw, ['asks', 'items']).map(normalizeAsk)
 }
 
@@ -399,8 +453,11 @@ export async function sendAsk(creds: HubCredentials, question: string): Promise<
   return normalizeAsk(obj, 0)
 }
 
-export async function getGroupMap(creds: HubCredentials): Promise<HubMapEntry[]> {
-  const raw = await hubFetch(creds, '/api/wa/map')
+export async function getGroupMap(
+  creds: HubCredentials,
+  signal?: AbortSignal
+): Promise<HubMapEntry[]> {
+  const raw = await hubFetch(creds, '/api/wa/map', { signal })
 
   const fromRecord = (record: Record<string, unknown>): HubMapEntry[] =>
     Object.entries(record).map(([chatId, val]) => {

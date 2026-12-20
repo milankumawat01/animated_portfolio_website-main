@@ -25,18 +25,17 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ experience
       <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 xl:px-16 space-y-10">
         {/* Section Header */}
         <SectionHeader
-          number="04"
           badge="EXPERIENCE"
           title="Where I've been"
           highlight="building."
-          description="From startups to product teams, I've worked on real-world products, built scalable systems, and helped turn ideas into impactful solutions."
+          description="From startups to product teams, I've worked on deployed products, built scalable systems, and helped turn ideas into measurable outcomes."
         />
 
         {/* 3-Column Experience Layout matching reference */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column (3.8 cols): Single Combined Card + Doodle - FIXED IN PLACE */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="p-6 rounded-2xl bg-bg-soft border border-border space-y-6 shadow-xs">
+            <div className="p-6 rounded-2xl bg-bg-soft border border-border space-y-6 shadow-sm">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-xl bg-blue-light text-blue flex items-center justify-center shrink-0">
                   <Rocket className="w-5 h-5" />
@@ -112,7 +111,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({ experience
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs shadow-xs shrink-0 ${resolveLogoBg(item.logoBg)}`}
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs shadow-sm shrink-0 ${resolveLogoBg(item.logoBg)}`}
                           >
                             {item.logo === '🎓' ? (
                               <GraduationCap className="w-5 h-5 text-blue" />

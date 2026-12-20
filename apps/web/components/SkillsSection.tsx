@@ -38,10 +38,9 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills, settings }
       <div className="max-w-[1440px] mx-auto px-5 sm:px-7 md:px-10 lg:px-12 xl:px-16 space-y-12">
         {/* Section Header */}
         <SectionHeader
-          number="05"
           badge="SKILLS & STACK"
           title="Tools I use to"
-          highlight="build real solutions."
+          highlight="build production solutions."
           description="A carefully chosen stack that helps me build, ship and scale AI-powered products efficiently."
         />
 
@@ -84,7 +83,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills, settings }
               {/* Floating Badge (Now single, crisp, no ghost text) */}
               <div className="absolute bottom-5 -right-3 sm:-right-5 p-3 rounded-xl bg-ink/90 backdrop-blur-md border border-text-on-dark/10 text-text-on-dark flex items-center gap-2.5 shadow-xl z-10">
                 <div className="w-8 h-8 rounded-lg bg-blue/20 border border-blue/40 flex items-center justify-center text-blue shrink-0">
-                  <Activity className="w-4 h-4 text-blue animate-pulse" />
+                  <Activity className="w-4 h-4 text-blue" />
                 </div>
                 <div className="leading-tight pr-1">
                   <div className="text-xs font-bold text-text-on-dark">Always learning</div>
@@ -111,7 +110,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills, settings }
               >
                 {/* Category Header (Icon never vanishes on hover) */}
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                  <div className="w-10 h-10 rounded-xl bg-blue-light flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
                     {getCategoryIcon(cat.icon)}
                   </div>
                   <div>
@@ -132,7 +131,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ skills, settings }
                       className="flex flex-col items-center gap-1 group/skill cursor-default"
                       title={skill.name}
                     >
-                      <div className="w-11 h-11 rounded-xl bg-bg-soft border border-border flex items-center justify-center group-hover/skill:bg-blue-light group-hover/skill:border-blue/30 group-hover/skill:scale-105 transition-all shadow-xs">
+                      <div className="w-11 h-11 rounded-xl bg-bg-soft border border-border flex items-center justify-center group-hover/skill:bg-blue-light group-hover/skill:border-blue/30 group-hover/skill:scale-105 transition-all shadow-sm">
                         <TechIcon
                           name={skill.iconKey}
                           size={24}

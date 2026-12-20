@@ -149,7 +149,7 @@ export const HowIBuildSection: React.FC<HowIBuildSectionProps> = ({ settings }) 
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue/20 flex items-center justify-center group-hover:scale-105 transition-transform duration-200">
+                    <div className="w-10 h-10 rounded-xl bg-blue-light flex items-center justify-center group-hover:scale-105 transition-transform duration-200">
                       {getStepIcon(step.icon)}
                     </div>
                     {idx < howIBuildSteps.length - 1 && (
@@ -192,7 +192,7 @@ export const HowIBuildSection: React.FC<HowIBuildSectionProps> = ({ settings }) 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 flex-1">
             {howIBuildPillars.map((pillar, idx) => (
               <div key={idx} className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue/20 flex items-center justify-center text-blue shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-light flex items-center justify-center text-blue shrink-0">
                   {getPillarIcon(pillar.icon)}
                 </div>
                 <div>
