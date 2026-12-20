@@ -3,6 +3,7 @@ import { Authenticated, Unauthenticated } from 'convex/react'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { TopBar } from '@/components/shell/TopBar'
 import { MobileBottomNav } from '@/components/shell/MobileBottomNav'
+import { MobileMoreSheet } from '@/components/shell/MobileMoreSheet'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { FeedbackProvider } from '@/components/ui/Feedback'
@@ -35,11 +36,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <Authenticated>
         <FeedbackProvider>
           <div className="admin-shell">
-            <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+            <Sidebar open={false} onClose={() => setMenuOpen(false)} />
             <div className="admin-workspace">
               <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen((prev) => !prev)} />
               <main className="admin-main">{children}</main>
             </div>
+            <MobileMoreSheet open={menuOpen} onClose={() => setMenuOpen(false)} />
             <MobileBottomNav
               menuOpen={menuOpen}
               onMore={() => setMenuOpen((prev) => !prev)}

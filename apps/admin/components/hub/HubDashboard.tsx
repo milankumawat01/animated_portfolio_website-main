@@ -21,6 +21,7 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
+import { useAuthToken } from '@convex-dev/auth/react'
 import { useFeedback } from '@/components/ui/Feedback'
 import { useHubShell } from '@/components/hub/HubShell'
 import { DraftsTab } from '@/components/hub/DraftsTab'
@@ -238,6 +239,7 @@ function ConnectScreen({ initialUrl }: { initialUrl: string }) {
 export function HubDashboard() {
   const { menuOpen, toggleMenu } = useHubShell()
   const { confirm, toast } = useFeedback()
+  const convexAuthToken = useAuthToken()
   const storedToken = useSyncExternalStore(subscribeStorage, getTokenSnapshot, getServerToken)
   const storedUrl = useSyncExternalStore(subscribeStorage, getUrlSnapshot, getServerUrl)
 
@@ -263,9 +265,12 @@ export function HubDashboard() {
 
   const activeControllersRef = useRef<Set<AbortController>>(new Set())
 
+  const effectiveToken = storedToken || convexAuthToken || ''
+  const usingAdminSession = !storedToken && Boolean(convexAuthToken)
+
   const creds = useMemo<HubCredentials | null>(
-    () => (storedToken ? { baseUrl: normalizeHubUrl(storedUrl), token: storedToken } : null),
-    [storedToken, storedUrl]
+    () => (effectiveToken ? { baseUrl: normalizeHubUrl(storedUrl), token: effectiveToken } : null),
+    [effectiveToken, storedUrl]
   )
 
   const trackController = useCallback(() => {
@@ -545,14 +550,20 @@ export function HubDashboard() {
             <RefreshCw size={13} className={loading ? 'is-spinning' : undefined} />
             {loading ? 'Refreshing…' : 'Refresh'}
           </button>
-          <button
-            type="button"
-            className="hub-btn danger"
-            onClick={() => void handleLogout()}
-          >
-            <LogOut size={13} />
-            Logout
-          </button>
+          {usingAdminSession ? (
+            <span className="hub-url-tag" title="Authenticated automatically via your Admin session">
+              Admin SSO
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="hub-btn danger"
+              onClick={() => void handleLogout()}
+            >
+              <LogOut size={13} />
+              Logout
+            </button>
+          )}
         </div>
       </div>
 

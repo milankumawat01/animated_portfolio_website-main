@@ -474,6 +474,180 @@
   .admin-sidebar.is-dragging {
     transition: none;
   }
+
+  /* Hide redundant top-left hamburger on mobile; bottom nav More opens bottom sheet */
+  .hub-mobile-only,
+  .hub-mobile-menu,
+  .menu-button {
+    display: none !important;
+  }
+}
+
+/* Apple-style frosted glass bottom sheet for mobile More tab */
+.mobile-more-root {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mobile-more-root {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 52;
+    pointer-events: none;
+  }
+
+  .mobile-more-root.is-open {
+    pointer-events: auto;
+  }
+
+  .mobile-more-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .mobile-more-root.is-open .mobile-more-scrim {
+    opacity: 1;
+  }
+
+  .mobile-more-sheet {
+    position: absolute;
+    left: 50%;
+    bottom: calc(max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)) + 76px);
+    width: min(calc(100% - 20px), 440px);
+    padding: 10px 14px 16px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 0.5px solid rgba(25, 31, 41, 0.14);
+    box-shadow: 0 20px 52px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transform: translate3d(-50%, 28px, 0) scale(0.96);
+    transform-origin: bottom center;
+    opacity: 0;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    touch-action: none;
+    will-change: transform, opacity;
+  }
+
+  .mobile-more-root.is-open .mobile-more-sheet {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 1;
+  }
+
+  .mobile-more-sheet.is-dragging {
+    transition: none;
+  }
+
+  .mobile-more-grab {
+    width: 38px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 999px;
+    background: rgba(25, 31, 41, 0.2);
+  }
+
+  .mobile-more-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--admin-ink);
+  }
+
+  .mobile-more-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(25, 31, 41, 0.08);
+    color: var(--admin-ink);
+    cursor: pointer;
+    transition: transform 90ms ease, background 150ms ease;
+  }
+
+  .mobile-more-close:active {
+    transform: scale(0.9);
+  }
+
+  .mobile-more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mobile-more-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 78px;
+    padding: 12px 8px;
+    border-radius: 18px;
+    border: 0.5px solid rgba(25, 31, 41, 0.08);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--admin-ink);
+    text-decoration: none;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 100ms cubic-bezier(0.2, 0.8, 0.2, 1), background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .mobile-more-tile:active {
+    transform: scale(0.94);
+  }
+
+  .mobile-more-tile.is-active {
+    background: rgba(65, 92, 232, 0.14);
+    border-color: rgba(65, 92, 232, 0.35);
+    color: #3650d9;
+  }
+
+  .mobile-more-tile.is-danger {
+    color: #dc2626;
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.18);
+  }
+
+  .mobile-more-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(25, 31, 41, 0.05);
+  }
+
+  .mobile-more-tile.is-active .mobile-more-icon {
+    background: rgba(65, 92, 232, 0.16);
+  }
+
+  .mobile-more-tile.is-danger .mobile-more-icon {
+    background: rgba(239, 68, 68, 0.12);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mobile-more-sheet {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @media (max-width: 480px) {
