@@ -245,6 +245,22 @@ export function BlogEditor({ post, onClose, onCancel, onDirtyChange }: { post?: 
 
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif' }}>
+      <style>{`
+        .blog-editor-columns > * {
+          min-width: 0;
+        }
+        .blog-preview-pane {
+          position: sticky;
+          top: 76px;
+          max-height: 85vh;
+        }
+        @media (max-width: 900px) {
+          .blog-preview-pane {
+            position: static;
+            max-height: none;
+          }
+        }
+      `}</style>
       {/* Header bar */}
       <div
         style={{
@@ -371,7 +387,7 @@ export function BlogEditor({ post, onClose, onCancel, onDirtyChange }: { post?: 
         }}
       >
         {/* Left pane — fields */}
-        <div>
+        <div style={{ minWidth: 0 }}>
           {/* Title */}
           <div style={groupStyle}>
             <label style={labelStyle}>Title *</label>
@@ -396,7 +412,7 @@ export function BlogEditor({ post, onClose, onCancel, onDirtyChange }: { post?: 
                     href={`${siteUrl}/blog/${post?.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ color: '#dc2626' }}
+                    style={{ color: '#dc2626', overflowWrap: 'anywhere' }}
                   >
                     {siteUrl}/blog/{post?.slug}
                   </a>
@@ -508,7 +524,7 @@ export function BlogEditor({ post, onClose, onCancel, onDirtyChange }: { post?: 
                 value={imageUrl}
                 onChange={(e) => { setImageUrl(e.target.value); setImageStorageId(undefined) }}
                 placeholder="Or paste a URL"
-                style={{ ...fieldStyle, flex: 1 }}
+                style={{ ...fieldStyle, flex: '1 1 180px', minWidth: 'min(100%, 180px)' }}
               />
             </div>
           </div>
@@ -536,7 +552,7 @@ export function BlogEditor({ post, onClose, onCancel, onDirtyChange }: { post?: 
           {/* Read time */}
           <div style={groupStyle}>
             <label style={labelStyle}>Read Time (minutes)</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <input
                 aria-label="Reading time in minutes"
                 type="number"
@@ -691,7 +707,7 @@ export function BlogEditor({ post, onClose, onCancel, onDirtyChange }: { post?: 
                 flexWrap: 'wrap',
               }}
             >
-              <span>ID: {post._id}</span>
+              <span style={{ overflowWrap: 'anywhere' }}>ID: {post._id}</span>
               <span>
                 Updated:{' '}
                 {new Date(post.updatedAt).toLocaleDateString()}
@@ -703,15 +719,14 @@ export function BlogEditor({ post, onClose, onCancel, onDirtyChange }: { post?: 
         {/* Right pane — live preview */}
         {showPreview && (
           <div
+            className="blog-preview-pane"
             style={{
               border: '1px solid #e5e7eb',
               borderRadius: '10px',
               overflow: 'hidden',
-              position: 'sticky',
-              top: '1rem',
-              maxHeight: '85vh',
               display: 'flex',
               flexDirection: 'column',
+              minWidth: 0,
             }}
           >
             <div

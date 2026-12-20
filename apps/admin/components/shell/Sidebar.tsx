@@ -15,15 +15,24 @@ const groups: { label?: string; items: { label: string; href: string; icon: Icon
     { label: 'Media', href: '/dashboard/media', icon: 'media' },
   ] },
   { label: 'CRM', items: [{ label: 'Leads', href: '/dashboard/leads', icon: 'leads' }] },
+  { label: 'Comms', items: [{ label: 'Hub', href: '/hub', icon: 'hub' }] },
 ]
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname()
   const { signOut } = useAuthActions()
   useEffect(() => { onClose() }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
   return <>
     {open && <button className="sidebar-scrim" aria-label="Close navigation" onClick={onClose} />}
     <aside className={`admin-sidebar${open ? ' is-open' : ''}`} aria-label="Admin navigation">
-      <div className="sidebar-brand"><span className="brand-avatar">MK</span><span><strong>Milan Admin</strong><small>Portfolio CMS</small></span></div>
+      <div className="sidebar-brand"><span className="brand-avatar">MK</span><span><strong>Milan Admin</strong><small>Portfolio CMS</small></span><button type="button" className="sidebar-close" aria-label="Close navigation" onClick={onClose}><Icon name="close" size={18} /></button></div>
       <nav className="sidebar-nav">{groups.map((group, index) => <div className="nav-group" key={index}>
         {group.label && <span className="nav-heading">{group.label}</span>}
         {group.items.map(item => { const active = item.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(item.href); return <Link key={item.href} href={item.href} className={`nav-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span></Link> })}

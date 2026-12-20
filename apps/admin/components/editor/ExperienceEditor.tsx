@@ -206,10 +206,10 @@ function ExperienceRow({ exp, onSaved, onMove, canMoveUp, canMoveDown }: { exp: 
         <AdminModal title="Edit experience" onClose={() => setExpanded(false)}>
         <div
           style={{
-            padding: '1.25rem',
+            paddingTop: '1rem',
             borderTop: '1px solid #f3f4f6',
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: '0.875rem',
           }}
         >
@@ -258,35 +258,40 @@ function ExperienceRow({ exp, onSaved, onMove, canMoveUp, canMoveDown }: { exp: 
             <label style={labelStyle}>Points</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {points.map((pt, i) => (
-                <div key={i} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
                   <input
                     value={pt}
                     onChange={(e) => updatePoint(i, e.target.value)}
-                    style={{ ...fieldStyle, flex: 1 }}
+                    style={{ ...fieldStyle, flex: '1 1 180px', minWidth: 0 }}
                   />
-                  <button
-                    type="button"
-                    onClick={() => movePoint(i, -1)}
-                    disabled={i === 0}
-                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => movePoint(i, 1)}
-                    disabled={i === points.length - 1}
-                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removePoint(i)}
-                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#fff5f5', border: '1px solid #fecaca', borderRadius: '4px', color: '#dc2626' }}
-                  >
-                    ✕
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.375rem', alignItems: 'center', flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => movePoint(i, -1)}
+                      disabled={i === 0}
+                      aria-label={`Move point ${i + 1} up`}
+                      style={{ minWidth: 36, minHeight: 36, padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => movePoint(i, 1)}
+                      disabled={i === points.length - 1}
+                      aria-label={`Move point ${i + 1} down`}
+                      style={{ minWidth: 36, minHeight: 36, padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removePoint(i)}
+                      aria-label={`Remove point ${i + 1}`}
+                      style={{ minWidth: 36, minHeight: 36, padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#fff5f5', border: '1px solid #fecaca', borderRadius: '4px', color: '#dc2626' }}
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </div>
               ))}
               <button
@@ -322,7 +327,7 @@ function ExperienceRow({ exp, onSaved, onMove, canMoveUp, canMoveDown }: { exp: 
           </div>
 
           {/* Actions */}
-          <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '0.75rem' }}>
+          <div style={{ gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
             <button
               onClick={() => void handleSave()}
               disabled={saving}
@@ -421,7 +426,8 @@ export function ExperienceEditor() {
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
           marginBottom: '1.5rem',
         }}
       >
@@ -446,7 +452,7 @@ export function ExperienceEditor() {
         </button>
       </div>
 
-      {newOpen && <AdminModal title="Add experience" onClose={() => setNewOpen(false)}><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: 12 }}>
+      {newOpen && <AdminModal title="Add experience" onClose={() => setNewOpen(false)}><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 12 }}>
         <label>Company<input required value={newItem.company} onChange={e => setNewItem({ ...newItem, company: e.target.value })} style={fieldStyle} /></label>
         <label>Role<input required value={newItem.role} onChange={e => setNewItem({ ...newItem, role: e.target.value })} style={fieldStyle} /></label>
         <label>Employment type<input value={newItem.employmentType} onChange={e => setNewItem({ ...newItem, employmentType: e.target.value })} style={fieldStyle} /></label>
@@ -456,7 +462,7 @@ export function ExperienceEditor() {
         <label><input type="checkbox" checked={newItem.current} onChange={e => setNewItem({ ...newItem, current: e.target.checked })} /> Currently working</label>
         <label style={{ gridColumn: '1 / -1' }}>Description<textarea value={newItem.description} onChange={e => setNewItem({ ...newItem, description: e.target.value })} style={fieldStyle} /></label>
         <label style={{ gridColumn: '1 / -1' }}>Technologies (comma separated)<input value={newItem.technologies} onChange={e => setNewItem({ ...newItem, technologies: e.target.value })} style={fieldStyle} /></label>
-      </div>{createError && <p role="alert" style={{ color: '#b91c1c' }}>{createError}</p>}<div style={{ marginTop: 16, display: 'flex', gap: 10 }}><button disabled={creating} onClick={() => void handleCreate()}>Save experience</button><button onClick={() => setNewOpen(false)}>Cancel</button></div></AdminModal>}
+      </div>{createError && <p role="alert" style={{ color: '#b91c1c' }}>{createError}</p>}<div style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 10 }}><button disabled={creating} onClick={() => void handleCreate()}>Save experience</button><button onClick={() => setNewOpen(false)}>Cancel</button></div></AdminModal>}
 
       <div key={refreshKey} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {experienceQuery === undefined ? <div className="skeleton" style={{height:210}}/> : items.length === 0 ? (

@@ -44,6 +44,7 @@ export function MarkdownPreview({ markdown }: MarkdownPreviewProps) {
 
   return (
     <div
+      className="md-preview"
       dangerouslySetInnerHTML={{ __html: html }}
       style={{
         fontFamily: 'system-ui, sans-serif',
@@ -53,6 +54,8 @@ export function MarkdownPreview({ markdown }: MarkdownPreviewProps) {
         padding: '1rem',
         height: '100%',
         overflowY: 'auto',
+        overflowX: 'auto',
+        minWidth: 0,
       }}
     />
   )

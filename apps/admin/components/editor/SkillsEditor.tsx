@@ -123,7 +123,7 @@ function SkillEditorModal({ category, categories, initial, onClose, onSave, onDe
   return <AdminModal title={initial ? 'Edit skill' : 'Add skill'} onClose={onClose}>
     <div style={{ display: 'grid', gap: 12 }}><label>Skill name<input value={name} onChange={e => setName(e.target.value)} style={fieldStyle} /></label><label>Icon<IconKeySelect value={iconKey} onChange={setIconKey} /></label><label>Category<select value={categoryId} onChange={e => setCategoryId(e.target.value as Id<'skillCategories'>)} style={fieldStyle}>{categories.map(c => <option key={c._id} value={c._id}>{c.title}</option>)}</select></label><label><input type="checkbox" checked={visible} onChange={e => setVisible(e.target.checked)} /> Visible</label></div>
     {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}</p>}
-    <div style={{ display: 'flex', gap: 10, marginTop: 16 }}><button disabled={saving} onClick={() => { if (!name.trim() || !iconKey) { setError('Name and icon are required.'); return } setSaving(true); void onSave({ name: name.trim(), iconKey, visible }, categoryId).then(() => toast('Skill saved')).catch(err => setError(errorMessage(err, 'Save failed'))).finally(() => setSaving(false)) }}>Save</button><button onClick={onClose}>Cancel</button>{onDelete && <button style={{ color: '#b91c1c' }} onClick={() => void (async()=>{ if(await confirm({title:'Delete skill?',description:`Permanently delete ${name}?`,confirmLabel:'Delete',danger:true})) await onDelete().then(()=>toast('Skill deleted')).catch(err=>setError(errorMessage(err,'Delete failed'))) })()}>Delete</button>}</div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}><button disabled={saving} onClick={() => { if (!name.trim() || !iconKey) { setError('Name and icon are required.'); return } setSaving(true); void onSave({ name: name.trim(), iconKey, visible }, categoryId).then(() => toast('Skill saved')).catch(err => setError(errorMessage(err, 'Save failed'))).finally(() => setSaving(false)) }}>Save</button><button onClick={onClose}>Cancel</button>{onDelete && <button style={{ color: '#b91c1c' }} onClick={() => void (async()=>{ if(await confirm({title:'Delete skill?',description:`Permanently delete ${name}?`,confirmLabel:'Delete',danger:true})) await onDelete().then(()=>toast('Skill deleted')).catch(err=>setError(errorMessage(err,'Delete failed'))) })()}>Delete</button>}</div>
   </AdminModal>
 }
 
@@ -235,11 +235,11 @@ function SkillCategoryRow({
         aria-expanded={expanded}
         onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setExpanded(!expanded) } }}
       >
-        <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#111827' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#111827', overflowWrap: 'anywhere' }}>
             {cat.title}
           </div>
-          <div style={{ color: '#6b7280', fontSize: '0.8rem' }}>
+          <div style={{ color: '#6b7280', fontSize: '0.8rem', overflowWrap: 'anywhere' }}>
             {cat.subtitle} · {cat.skills.length} skills · icon: {cat.icon}
           </div>
         </div>
@@ -254,7 +254,7 @@ function SkillCategoryRow({
       {/* Expanded editor */}
       {expanded && (
         <AdminModal title={`Edit ${cat.title}`} onClose={() => setExpanded(false)}>
-        <div style={{ padding: '1.25rem', borderTop: '1px solid #f3f4f6' }}>
+        <div style={{ paddingTop: '1rem', borderTop: '1px solid #f3f4f6' }}>
           {error && (
             <div
               style={{
@@ -274,7 +274,7 @@ function SkillCategoryRow({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
               gap: '0.875rem',
               marginBottom: '1rem',
             }}
@@ -312,43 +312,48 @@ function SkillCategoryRow({
             <label style={labelStyle}>Skills</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {skills.map((sk, i) => (
-                <div key={i} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  <button type="button" onClick={() => setEditingSkill(i)}>Edit</button>
+                <div key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+                  <button type="button" onClick={() => setEditingSkill(i)} style={{ flexShrink: 0, minHeight: 38 }}>Edit</button>
                   <input
                     value={sk.name}
                     onChange={(e) => updateSkill(i, 'name', e.target.value)}
                     placeholder="Skill name"
-                    style={{ ...fieldStyle, flex: 1 }}
+                    style={{ ...fieldStyle, flex: '1 1 140px', minWidth: 0 }}
                   />
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: '1 1 140px', minWidth: 0 }}>
                     <IconKeySelect
                       value={sk.iconKey}
                       onChange={(v) => updateSkill(i, 'iconKey', v)}
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => moveSkill(i, -1)}
-                    disabled={i === 0}
-                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveSkill(i, 1)}
-                    disabled={i === skills.length - 1}
-                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeSkill(i)}
-                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#fff5f5', border: '1px solid #fecaca', borderRadius: '4px', color: '#dc2626' }}
-                  >
-                    ✕
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.375rem', alignItems: 'center', flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => moveSkill(i, -1)}
+                      disabled={i === 0}
+                      aria-label={`Move ${sk.name || 'skill'} up`}
+                      style={{ minWidth: 36, minHeight: 36, padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveSkill(i, 1)}
+                      disabled={i === skills.length - 1}
+                      aria-label={`Move ${sk.name || 'skill'} down`}
+                      style={{ minWidth: 36, minHeight: 36, padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '4px' }}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeSkill(i)}
+                      aria-label={`Remove ${sk.name || 'skill'}`}
+                      style={{ minWidth: 36, minHeight: 36, padding: '0.25rem 0.5rem', fontSize: '0.75rem', cursor: 'pointer', background: '#fff5f5', border: '1px solid #fecaca', borderRadius: '4px', color: '#dc2626' }}
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </div>
               ))}
               <button
@@ -370,7 +375,7 @@ function SkillCategoryRow({
           </div>
 
           {/* Actions */}
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
             <button
               onClick={() => void handleSave()}
               disabled={saving}
@@ -463,7 +468,8 @@ export function SkillsEditor() {
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
           marginBottom: '1.5rem',
         }}
       >
@@ -489,7 +495,7 @@ export function SkillsEditor() {
       </div>
       {quickSkillOpen && categories.length > 0 && <SkillEditorModal category={categories[0]} categories={categories} onClose={() => setQuickSkillOpen(false)} onSave={async (skill, targetId) => { await saveSkill({ categoryId: targetId, targetId, skill }); setQuickSkillOpen(false); setRefreshKey(k => k + 1) }} />}
       {quickSkillOpen && categories.length === 0 && <AdminModal title="Add skill" onClose={() => setQuickSkillOpen(false)}><p>Create a skill category first.</p><button onClick={() => { setQuickSkillOpen(false); setNewOpen(true) }}>Create category</button></AdminModal>}
-      {newOpen && <AdminModal title="New skill category" onClose={() => setNewOpen(false)}><div style={{ display: 'grid', gap: 12 }}><label>Category name<input value={newTitle} onChange={e => setNewTitle(e.target.value)} style={fieldStyle} /></label><label>Subtitle<input value={newSubtitle} onChange={e => setNewSubtitle(e.target.value)} style={fieldStyle} /></label><label>Icon<IconKeySelect value={newIcon} onChange={setNewIcon} /></label><label><input type="checkbox" checked={newVisible} onChange={e => setNewVisible(e.target.checked)} /> Visible</label></div>{createError && <p role="alert" style={{ color: '#b91c1c' }}>{createError}</p>}<div style={{ display: 'flex', gap: 10, marginTop: 16 }}><button disabled={creating} onClick={() => void handleCreate()}>Save category</button><button onClick={() => setNewOpen(false)}>Cancel</button></div></AdminModal>}
+      {newOpen && <AdminModal title="New skill category" onClose={() => setNewOpen(false)}><div style={{ display: 'grid', gap: 12 }}><label>Category name<input value={newTitle} onChange={e => setNewTitle(e.target.value)} style={fieldStyle} /></label><label>Subtitle<input value={newSubtitle} onChange={e => setNewSubtitle(e.target.value)} style={fieldStyle} /></label><label>Icon<IconKeySelect value={newIcon} onChange={setNewIcon} /></label><label><input type="checkbox" checked={newVisible} onChange={e => setNewVisible(e.target.checked)} /> Visible</label></div>{createError && <p role="alert" style={{ color: '#b91c1c' }}>{createError}</p>}<div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 16 }}><button disabled={creating} onClick={() => void handleCreate()}>Save category</button><button onClick={() => setNewOpen(false)}>Cancel</button></div></AdminModal>}
 
       <div key={refreshKey} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {skillsQuery === undefined ? <div className="skeleton" style={{height:210}}/> : categories.length === 0 ? (

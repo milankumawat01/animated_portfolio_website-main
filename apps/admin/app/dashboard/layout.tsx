@@ -2,11 +2,10 @@
 import { Authenticated, Unauthenticated } from 'convex/react'
 import { Sidebar } from '@/components/shell/Sidebar'
 import { TopBar } from '@/components/shell/TopBar'
+import { MobileBottomNav } from '@/components/shell/MobileBottomNav'
 import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { FeedbackProvider } from '@/components/ui/Feedback'
-import type { ReactNode } from 'react'
 
 function RedirectToLogin() {
   const router = useRouter()
@@ -16,7 +15,7 @@ function RedirectToLogin() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -35,13 +34,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     <>
       <Authenticated>
         <FeedbackProvider>
-        <div className="admin-shell">
-          <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-          <div className="admin-workspace">
-            <TopBar onMenu={() => setMenuOpen(true)} />
-            <main className="admin-main">{children}</main>
+          <div className="admin-shell">
+            <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+            <div className="admin-workspace">
+              <TopBar onMenu={() => setMenuOpen(true)} />
+              <main className="admin-main">{children}</main>
+            </div>
+            <MobileBottomNav
+              menuOpen={menuOpen}
+              onMore={() => setMenuOpen((prev) => !prev)}
+            />
           </div>
-        </div>
         </FeedbackProvider>
       </Authenticated>
       <Unauthenticated>

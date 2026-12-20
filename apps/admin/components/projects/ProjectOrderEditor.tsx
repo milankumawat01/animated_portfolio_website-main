@@ -41,9 +41,9 @@ export function ProjectOrderEditor({ projects, onClose }: { projects: OrderedPro
       <span draggable={!saving} onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', item._id); setDragging(item._id) }} onDragEnd={() => setDragging(null)} className="project-order-handle" title="Drag to arrange"><GripVertical size={18} /></span>
       <span className="project-order-rank">{String(index + 1).padStart(2, '0')}</span>
       <div className="project-order-title"><strong>{item.title}</strong><small>{item.status}</small></div>
-      <div className="project-order-buttons"><button type="button" disabled={saving || index === 0} aria-label={`Move ${item.title} up`} onClick={() => move(index, index - 1)}><ArrowUp size={16} /></button><button type="button" disabled={saving || index === items.length - 1} aria-label={`Move ${item.title} down`} onClick={() => move(index, index + 1)}><ArrowDown size={16} /></button></div>
+      <div className="project-order-buttons"><button type="button" style={{ width: 40, height: 40 }} disabled={saving || index === 0} aria-label={`Move ${item.title} up`} onClick={() => move(index, index - 1)}><ArrowUp size={16} /></button><button type="button" style={{ width: 40, height: 40 }} disabled={saving || index === items.length - 1} aria-label={`Move ${item.title} down`} onClick={() => move(index, index + 1)}><ArrowDown size={16} /></button></div>
     </li>)}</ol>
     {error && <p role="alert" className="cms-error">{error}</p>}
-    <div className="project-order-actions"><button type="button" disabled={saving} onClick={onClose}>Cancel</button><button type="button" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save order'}</button></div>
+    <div className="project-order-actions" style={{ flexWrap: 'wrap' }}><button type="button" disabled={saving} onClick={onClose}>Cancel</button><button type="button" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : 'Save order'}</button></div>
   </AdminModal>
 }
